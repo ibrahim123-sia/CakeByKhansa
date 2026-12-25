@@ -1,0 +1,19 @@
+{
+  "name": "cake-by-khansa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cake By Khansa: custom cake studio storefront with a cake builder, AI assistant and admin panel",
+  "author": "Syed Ibrahim Ali",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "install:all": "npm install --prefix backend && npm install --prefix frontend",
+    "dev:api": "npm run dev --prefix backend",
+    "dev:web": "npm run dev --prefix frontend",
+    "build": "npm run build --prefix frontend",
+    "lint": "npm run lint --prefix frontend",
+    "test": "npm test --prefix backend",
+    "seed": "npm run seed --prefix backend",
+    "assets": "python -I scripts/build-assets.py"
+  }
+}

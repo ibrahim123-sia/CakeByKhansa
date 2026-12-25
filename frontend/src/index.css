@@ -1,0 +1,148 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --header-h: 76px;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--header-h) + 16px);
+  }
+  body {
+    @apply bg-cream font-sans text-[15px] font-light leading-relaxed text-cocoa-700 antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display font-medium text-cocoa-800;
+  }
+  ::selection {
+    @apply bg-rose-500/15 text-cocoa-900;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-rose-400/70 ring-offset-2 ring-offset-cream;
+  }
+  img {
+    @apply select-none;
+  }
+  input, textarea, select {
+    @apply font-sans;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-10;
+  }
+  .eyebrow {
+    @apply font-sans text-[11px] font-medium uppercase tracking-brand text-rose-500;
+  }
+  .script {
+    @apply font-script font-normal text-rose-500;
+  }
+  .hairline {
+    @apply h-px w-full bg-gradient-to-r from-transparent via-gold-400/60 to-transparent;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full px-6 py-3 text-[13px] font-medium tracking-wide transition-[background-color,color,box-shadow,transform] duration-300 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-cocoa-800 text-cream shadow-soft hover:bg-rose-600 active:scale-[.98];
+  }
+  .btn-rose {
+    @apply btn bg-rose-500 text-white shadow-soft hover:bg-rose-600 active:scale-[.98];
+  }
+  .btn-outline {
+    @apply btn border border-cocoa-800/20 bg-transparent text-cocoa-800 hover:border-cocoa-800 hover:bg-cocoa-800 hover:text-cream;
+  }
+  .btn-ghost {
+    @apply btn px-3 text-cocoa-700 hover:bg-blush-100 hover:text-cocoa-900;
+  }
+  .btn-sm {
+    @apply px-4 py-2 text-xs;
+  }
+  .link-underline {
+    @apply relative inline-block after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-current after:transition-transform after:duration-500 hover:after:origin-left hover:after:scale-x-100;
+  }
+
+  /* Forms */
+  .field-label {
+    @apply mb-1.5 block text-xs font-medium tracking-wide text-cocoa-600;
+  }
+  .input {
+    @apply w-full rounded-xl border border-cocoa-800/10 bg-white/80 px-4 py-3 text-sm font-normal text-cocoa-800 placeholder:text-cocoa-300 transition focus:border-rose-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-rose-400/10;
+  }
+  .input-error {
+    @apply border-rose-500 ring-4 ring-rose-500/10;
+  }
+  .chip {
+    @apply inline-flex cursor-pointer select-none items-center gap-1.5 rounded-full border border-cocoa-800/10 bg-white/70 px-3.5 py-1.5 text-xs font-normal text-cocoa-600 transition hover:border-cocoa-800/30;
+  }
+  .chip-active {
+    @apply border-cocoa-800 bg-cocoa-800 text-cream hover:border-cocoa-800;
+  }
+  .card {
+    @apply rounded-3xl border border-cocoa-800/[.06] bg-white/70 shadow-soft backdrop-blur-sm;
+  }
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-[.14em];
+  }
+
+  /* Decorative */
+  .grain {
+    position: relative;
+    isolation: isolate;
+  }
+  .grain::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.35;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .2 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .dotted-ring {
+    background-image: radial-gradient(circle, theme("colors.gold.400") 1.2px, transparent 1.6px);
+    background-size: 14px 14px;
+  }
+  .skeleton {
+    @apply animate-shimmer rounded-2xl bg-[length:200%_100%];
+    background-image: linear-gradient(90deg, theme("colors.blush.100") 0%, theme("colors.cream.100") 50%, theme("colors.blush.100") 100%);
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .prose-cake p + p {
+    @apply mt-3;
+  }
+}
+
+/* Marquee runs only when motion is welcome and the user hasn't paused it. */
+.marquee-track {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: marquee 38s linear infinite;
+  }
+}
+.marquee-paused .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Native date input: match the rest of the form. */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.55;
+  cursor: pointer;
+}

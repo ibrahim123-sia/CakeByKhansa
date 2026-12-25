@@ -1,0 +1,11 @@
+# Never upload secrets or local data.
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+backend/.data
+backend/uploads
+**/node_modules
+frontend/dist
+.git
