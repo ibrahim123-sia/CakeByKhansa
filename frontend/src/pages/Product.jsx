@@ -3,10 +3,11 @@ import { Link, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
-import { HiMinus, HiPlus, HiOutlineCalendarDays, HiOutlineShieldCheck, HiOutlinePhoto, HiCheck, HiChevronDown, HiOutlineTruck, HiXMark } from "react-icons/hi2";
+import { HiMinus, HiPlus, HiPlay, HiOutlineCalendarDays, HiOutlineShieldCheck, HiOutlinePhoto, HiCheck, HiChevronDown, HiOutlineTruck, HiXMark } from "react-icons/hi2";
 import { FaWhatsapp } from "react-icons/fa6";
 import ProductCard from "../components/product/ProductCard";
 import MessageIdeas from "../components/product/MessageIdeas";
+import { videoForSlug } from "../components/product/VideoGallery";
 import { Reveal, Stars, Spinner, EmptyState, Field, PageLoader } from "../components/ui";
 import api, { assetUrl, errorMessage, uploadImage } from "../lib/api";
 import { addToCart, openCart } from "../store/slices";
@@ -185,6 +186,7 @@ export default function Product() {
   if (error) return <EmptyState title="We couldn't find that cake" action={<Link to="/menu" className="btn-primary">Back to the menu</Link>}>{error}</EmptyState>;
   if (!product || !config) return <PageLoader />;
 
+  const video = videoForSlug(product.slug);
   const variant = product.variants.find((v) => v.label === choice.variantLabel) || product.variants[0];
   const flavour = flavours.find((f) => f.id === choice.flavourId);
   const weight = variant.weightLb || 0;
@@ -241,22 +243,41 @@ export default function Product() {
       </div>
 
       <section className="container-page grid gap-10 pb-10 pt-6 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-        {/* Gallery */}
+        {/* Gallery: photos, plus Khansa's video of this cake when there is one. */}
         <div className="lg:sticky lg:top-[calc(var(--header-h)+24px)] lg:self-start">
           <div className="relative aspect-[4/5] overflow-hidden rounded-[32px] bg-blush-100">
             <AnimatePresence mode="wait">
-              <motion.img key={active} src={assetUrl(product.images[active]?.url)} alt={product.name} initial={{ opacity: 0, scale: 1.03 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }} className="absolute inset-0 h-full w-full object-cover" fetchpriority="high" />
+              {active === product.images.length && video ? (
+                <motion.video key="video" src={`/videos/${video.name}.mp4`} poster={`/videos/${video.name}.webp`} autoPlay muted loop playsInline controls initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 h-full w-full bg-black object-contain" aria-label={`Video: ${video.title}`} />
+              ) : (
+                <motion.img key={active} src={assetUrl(product.images[active]?.url)} alt={product.name} initial={{ opacity: 0, scale: 1.03 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }} className="absolute inset-0 h-full w-full object-cover" fetchpriority="high" />
+              )}
             </AnimatePresence>
-            {product.badges?.[0] && <span className="badge absolute left-4 top-4 bg-cream/90 text-cocoa-700">{product.badges[0]}</span>}
+            {product.badges?.[0] && active < product.images.length && <span className="badge absolute left-4 top-4 bg-cream/90 text-cocoa-700">{product.badges[0]}</span>}
           </div>
-          {product.images.length > 1 && (
+          {(product.images.length > 1 || video) && (
             <div className="mt-3 flex gap-3">
               {product.images.map((img, i) => (
                 <button key={img.url} onClick={() => setActive(i)} className={cls("h-20 w-16 overflow-hidden rounded-2xl border-2 transition", i === active ? "border-rose-400" : "border-transparent opacity-70 hover:opacity-100")} aria-label={`Photo ${i + 1}`}>
                   <img src={assetUrl(img.url)} alt="" className="h-full w-full object-cover" />
                 </button>
               ))}
+              {video && (
+                <button onClick={() => setActive(product.images.length)} className={cls("relative h-20 w-16 overflow-hidden rounded-2xl border-2 transition", active === product.images.length ? "border-rose-400" : "border-transparent opacity-80 hover:opacity-100")} aria-label="Play video">
+                  <img src={`/videos/${video.name}.webp`} alt="" className="h-full w-full object-cover" />
+                  <span className="absolute inset-0 flex items-center justify-center bg-cocoa-900/25">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-cream/95 text-cocoa-800">
+                      <HiPlay className="ml-0.5 h-3.5 w-3.5" />
+                    </span>
+                  </span>
+                </button>
+              )}
             </div>
+          )}
+          {video && active !== product.images.length && (
+            <button onClick={() => setActive(product.images.length)} className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-rose-600 hover:text-rose-700">
+              <HiPlay /> Watch this cake ({video.seconds}s)
+            </button>
           )}
         </div>
 

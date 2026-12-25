@@ -117,16 +117,54 @@ GALLERY_TAGS = {
     "desserts": [55, 56, 12, 41, 67, 25, 52],
 }
 
-# Short vertical clips for the "from the kitchen" reel.
-REELS = [
-    ("racer", "16.25.31 (1).mp4"),
-    ("unicorn", "16.25.42.mp4"),
-    ("mermaid", "16.25.44 (1).mp4"),
-    ("hearts", "16.25.49 (1).mp4"),
-    ("chocolate", "16.25.51 (1).mp4"),
-    ("doll", "16.26.00 (1).mp4"),
-    ("bride", "16.26.01 (1).mp4"),
+# Cake videos: (name, source suffix, title, menu item it belongs to, shown in the gallery).
+# Clips with TikTok watermarks, "ORDER NOW" overlays or captions were left out,
+# and only the best clip of each cake is kept.
+VIDEOS = [
+    ("little-racer", "16.25.31 (2).mp4", "Little racer theme", "little-racer-theme", True),
+    ("unicorn", "16.25.42.mp4", "Sleepy unicorn", "unicorn-dream-theme", True),
+    ("mermaid", "16.25.44 (2).mp4", "Mermaid lagoon", "mermaid-lagoon-theme", True),
+    ("princess-doll", "16.26.00 (1).mp4", "Princess doll cake", None, True),
+    ("bride-to-be", "16.26.01 (1).mp4", "Bride to be", "bride-to-be-gold", True),
+    ("qubool-hai", "16.25.24.mp4", "Qubool Hai nikkah cake", "qubool-hai-nikkah", True),
+    ("mayun-dupatta", "16.25.48 (2).mp4", "Mayun dupatta cake", "mayun-dupatta-cake", True),
+    ("mehndi-dress", "16.25.58 (1).mp4", "Mehndi dress cake", None, True),
+    ("umrah-mubarak", "16.25.27.mp4", "Umrah Mubarak", "umrah-mubarak", True),
+    ("chocolate-overload", "16.25.51 (1).mp4", "Chocolate overload", "loaded-chocolate-overload", True),
+    ("im-sorry", "16.25.56.mp4", "I'm sorry butterflies", "chocolate-butterfly-apology", True),
+    ("lavender-butterfly", "16.26.00.mp4", "Lavender butterflies", "lavender-butterfly-bento", True),
+    ("be-mine", "16.25.50.mp4", "Be Mine bento", "be-mine-bento", True),
+    ("honey-bear", "16.25.39 (1).mp4", "Honey bear first birthday", "honey-bear-theme", True),
+    ("smash-heart", "16.25.47.mp4", "Chocolate smash heart", "smash-heart-hamper", True),
+    ("brownie-box", "16.25.33 (1).mp4", "Fudgy brownie box", "brownie-gift-box", True),
+    ("web-hero", "16.25.36 (1).mp4", "Web hero cake", "web-hero-theme", False),
+    ("fitness", "16.26.01.mp4", "Fitness freak cake", "fitness-freak-theme", False),
+    ("hbd-mom", "16.26.02.mp4", "HBD Mom hearts", "hbd-mom-bento", False),
+    ("years-with-you", "16.25.40.mp4", "3 years with you", "years-with-you-bento", False),
+    ("galaxy", "16.25.38 (2).mp4", "Galaxy ombre", "galaxy-ombre", False),
+    ("oreo", "16.25.33.mp4", "Oreo crunch", "oreo-crunch", False),
+    ("engineer", "16.25.26 (1).mp4", "Power engineer cake", "engineer-theme", False),
 ]
+
+
+def build_videos(src):
+    out = os.path.join(PUBLIC, "videos")
+    os.makedirs(out, exist_ok=True)
+    data = []
+    for name, suffix, title, slug, gallery in VIDEOS:
+        video = os.path.join(src, f"WhatsApp Video 2026-05-07 at {suffix}")
+        duration = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", video], capture_output=True, text=True, check=True).stdout)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-t", "12", "-an", "-vf", "scale=480:-2,fps=24",
+                        "-c:v", "libx264", "-crf", "30", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                        os.path.join(out, f"{name}.mp4")], check=True)
+        frame = os.path.join(out, f"{name}.jpg")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{min(duration * 0.35, 3):.2f}", "-i", video, "-frames:v", "1", "-vf", "scale=480:-2", frame], check=True)
+        Image.open(frame).save(os.path.join(out, f"{name}.webp"), "WEBP", quality=78, method=6)
+        os.remove(frame)
+        data.append({"name": name, "title": title, "slug": slug, "gallery": gallery, "seconds": round(min(duration, 12))})
+    with open(os.path.join(ROOT, "frontend", "src", "data", "videos.json"), "w") as fh:
+        json.dump(data, fh, indent=1)
+    return data
 
 
 def crop(im, mode):
@@ -178,15 +216,7 @@ def main(src):
     with open(os.path.join(ROOT, "frontend", "src", "data", "gallery.json"), "w") as fh:
         json.dump(gallery, fh, indent=1)
 
-    reel_dir = os.path.join(PUBLIC, "reels")
-    os.makedirs(reel_dir, exist_ok=True)
-    for name, suffix in REELS:
-        video = os.path.join(src, f"WhatsApp Video 2026-05-07 at {suffix}")
-        out = os.path.join(reel_dir, f"{name}.mp4")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-t", "8", "-an", "-vf", "scale=360:-2,fps=24",
-                        "-c:v", "libx264", "-crf", "30", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], check=True)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.2", "-i", video, "-frames:v", "1", "-vf", "scale=360:-2",
-                        os.path.join(reel_dir, f"{name}.jpg")], check=True)
+    videos = build_videos(src)
 
     # Brand marks: favicon and app icons from the profile picture.
     logo = Image.open(os.path.join(src, "CakeByKhansa_ProfilePicture.png")).convert("RGBA")
@@ -197,8 +227,11 @@ def main(src):
     cover = Image.open(os.path.join(src, "CakeByKhansa_FB_Cover.png")).convert("RGB")
     cover.resize((1200, int(1200 * cover.height / cover.width)), Image.LANCZOS).save(os.path.join(PUBLIC, "og-image.jpg"), quality=86)
 
-    print(f"{len(PRODUCT_PHOTOS)} product photos, {len(gallery)} gallery photos, {len(REELS)} reels")
+    print(f"{len(PRODUCT_PHOTOS)} product photos, {len(gallery)} gallery photos, {len(videos)} videos")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if "--videos-only" in sys.argv:
+        print(len(build_videos(sys.argv[1])), "videos")
+    else:
+        main(sys.argv[1])

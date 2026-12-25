@@ -30,7 +30,7 @@
       ]
     },
     {
-      "source": "/(images|reels)/(.*)",
+      "source": "/(images|videos)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

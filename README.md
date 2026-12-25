@@ -12,7 +12,7 @@ React 18 · Vite · Tailwind CSS · Framer Motion · Express · MongoDB · Groq 
 
 | Area | Highlights |
 | --- | --- |
-| **Storefront** | Editorial home page built from Khansa's own photos and reels, 47-item menu (signature, bento, theme, celebration, cupcakes, brownies, dessert tubs, gift boxes), filters by category and occasion, search, favourites, reviews, 98-photo gallery with lightbox, our story, baking classes, contact / corporate enquiries, FAQ and policies |
+| **Storefront** | Editorial home page, 47-item menu (signature, bento, theme, celebration, cupcakes, brownies, dessert tubs, gift boxes), filters by category and occasion, search, favourites, reviews, gallery of 98 photos and 16 videos with lightbox, cake videos on their product pages, our story, baking classes, contact / corporate enquiries, FAQ and policies |
 | **Product page** | Sizes in pounds with servings, flavour tiers (classic / special / premium per-lb surcharges), eggless option, message on cake with *Suggest a message* (AI), edible-photo upload, add-ons (candles, toppers, cards, rose bouquet, gajra, balloons), live price, earliest delivery date, "Order on WhatsApp" |
 | **Cake builder** | Six guided steps (occasion, style, size from guest count, shape, flavour, colours, finish, topper, figures, theme, reference photos, messages, add-ons) with a live illustrated preview and a server-priced quote with breakdown; draft is saved on the device |
 | **Checkout** | Guest or account checkout, delivery by Karachi area (fees per zone) or free pickup, live availability calendar with daily capacity and blocked days, time slots incl. midnight surprise, gift recipient & note, promo codes, COD for small menu orders and a 50% advance (JazzCash / Easypaisa / bank) for custom and large orders |
@@ -49,11 +49,11 @@ With no `MONGODB_URI`, the API starts a local MongoDB that keeps its data in `ba
 | `npm test` | API + assistant tests (in-memory MongoDB and a mock LLM) |
 | `npm run seed` | Add the menu, settings, admin and sample data (never deletes real data) |
 | `npm run seed -- --remove-samples` | Delete the sample orders and reviews |
-| `npm run assets -- "<WhatsApp export folder>"` | Rebuild product photos, gallery, reels and icons from Khansa's raw exports |
+| `npm run assets -- "<WhatsApp export folder>"` | Rebuild product photos, gallery, videos and icons from Khansa's raw exports (`-- --videos-only` for just the videos) |
 
 ## Photos
 
-Every menu, gallery and reel image is one of Khansa's own cakes (`npm run assets` rebuilds them from her WhatsApp exports). The home hero photo (`frontend/public/images/hero/hero-wide.webp` and its portrait crop) is an **AI-generated styled image** made in Khansa's look (pink lambeth piping, red bows, gold board), generated with Figma AI. It is used as atmosphere only: it isn't linked to a product or price, and the "Recently baked by Khansa" strip under it shows her real cakes. Swap it for a real photo whenever one is available.
+Every menu and gallery photo and every video is one of Khansa's own cakes (23 clips chosen from 70; those with TikTok watermarks, "ORDER NOW" overlays or captions were left out) (`npm run assets` rebuilds them from her WhatsApp exports). The home hero photo (`frontend/public/images/hero/hero-wide.webp` and its portrait crop) is an **AI-generated styled image** made in Khansa's look (pink lambeth piping, red bows, gold board), generated with Figma AI. It is used as atmosphere only: it isn't linked to a product or price, and the "Recently baked by Khansa" strip under it shows her real cakes. Swap it for a real photo whenever one is available.
 
 ## Before going live
 

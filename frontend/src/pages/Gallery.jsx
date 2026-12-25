@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { HiChevronLeft, HiChevronRight, HiXMark, HiArrowRight } from "react-icons/hi2";
 import { Img, Reveal } from "../components/ui";
-import Reels from "../components/product/Reels";
+import VideoGallery, { galleryVideos } from "../components/product/VideoGallery";
 import gallery from "../data/gallery.json";
 import { cls } from "../lib/format";
-import { useConfig, useSeo } from "../hooks";
+import { useSeo } from "../hooks";
 
 const FILTERS = [
   ["all", "Everything"],
@@ -22,7 +22,8 @@ const FILTERS = [
 ];
 
 export default function Gallery() {
-  const config = useConfig();
+  const [params, setParams] = useSearchParams();
+  const view = params.get("view") === "videos" ? "videos" : "photos";
   const [filter, setFilter] = useState("all");
   const [open, setOpen] = useState(null);
   useSeo({ title: "Gallery", description: "100+ custom cakes, cupcakes and dessert boxes baked by Khansa in Karachi: theme cakes, bento cakes, nikkah cakes and Eid boxes." });
@@ -61,42 +62,50 @@ export default function Gallery() {
       </section>
 
       <div className="container-page">
-        <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 py-4">
-          {FILTERS.map(([id, label]) => (
-            <button key={id} onClick={() => setFilter(id)} className={cls("chip shrink-0", filter === id && "chip-active")} aria-pressed={filter === id}>
-              {label}
+        <div className="mx-auto mt-2 flex w-fit rounded-full border border-cocoa-800/10 bg-white/70 p-1" role="tablist" aria-label="Gallery view">
+          {[
+            ["photos", `Photos · ${gallery.length}`],
+            ["videos", `Videos · ${galleryVideos.length}`],
+          ].map(([id, label]) => (
+            <button key={id} role="tab" aria-selected={view === id} onClick={() => setParams(id === "videos" ? { view: "videos" } : {}, { replace: true })} className={cls("relative rounded-full px-5 py-2 text-sm transition-colors", view === id ? "text-cream" : "text-cocoa-600 hover:text-cocoa-900")}>
+              {view === id && <motion.span layoutId="gallery-tab" className="absolute inset-0 rounded-full bg-cocoa-800" transition={{ type: "spring", stiffness: 400, damping: 34 }} />}
+              <span className="relative">{label}</span>
             </button>
           ))}
         </div>
 
-        <motion.div layout className="mt-6 columns-2 gap-3 sm:columns-3 sm:gap-4 lg:columns-4">
-          <AnimatePresence>
-            {items.map((g, i) => (
-              <motion.button layout key={g.src} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.4 }} onClick={() => setOpen(i)} className="group mb-3 block w-full break-inside-avoid overflow-hidden rounded-3xl bg-blush-100 sm:mb-4" aria-label="Open photo">
-                <Img src={g.src} alt="Cake by Khansa" width={g.w} height={g.h} className="h-auto w-full transition-transform duration-[1.2s] group-hover:scale-105" />
-              </motion.button>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+        {view === "photos" ? (
+          <>
+            <div className="scrollbar-none -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 py-4">
+              {FILTERS.map(([id, label]) => (
+                <button key={id} onClick={() => setFilter(id)} className={cls("chip shrink-0", filter === id && "chip-active")} aria-pressed={filter === id}>
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <motion.div layout className="mt-6 columns-2 gap-3 sm:columns-3 sm:gap-4 lg:columns-4">
+              <AnimatePresence>
+                {items.map((g, i) => (
+                  <motion.button layout key={g.src} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.4 }} onClick={() => setOpen(i)} className="group mb-3 block w-full break-inside-avoid overflow-hidden rounded-3xl bg-blush-100 sm:mb-4" aria-label="Open photo">
+                    <Img src={g.src} alt="Cake by Khansa" width={g.w} height={g.h} className="h-auto w-full transition-transform duration-[1.2s] group-hover:scale-105" />
+                  </motion.button>
+                ))}
+              </AnimatePresence>
+            </motion.div>
+          </>
+        ) : (
+          <div className="mt-8">
+            <VideoGallery />
+          </div>
+        )}
       </div>
 
-      <section className="py-24">
-        <div className="container-page">
-          <div className="text-center">
-            <p className="eyebrow">Reels</p>
-            <h2 className="mt-3 text-display-md">
-              Fresh from the <em className="accent">kitchen</em>
-            </h2>
-          </div>
-          <div className="mt-12">
-            <Reels instagram={config?.brand?.instagram} />
-          </div>
-          <div className="mt-16 text-center">
-            <Link to="/custom-cake" className="btn-primary px-8 py-4">
-              Design yours <HiArrowRight />
-            </Link>
-          </div>
-        </div>
+      <section className="py-20 text-center">
+        <p className="text-cocoa-500">Seen one you love? Use it as a reference for your own cake.</p>
+        <Link to="/custom-cake" className="btn-primary mt-5 px-8 py-4">
+          Design yours <HiArrowRight />
+        </Link>
       </section>
 
       <AnimatePresence>
