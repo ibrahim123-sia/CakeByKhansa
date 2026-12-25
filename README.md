@@ -55,6 +55,16 @@ With no `MONGODB_URI`, the API starts a local MongoDB that keeps its data in `ba
 
 Every menu and gallery photo and every video is one of Khansa's own cakes (23 clips chosen from 70; those with TikTok watermarks, "ORDER NOW" overlays or captions were left out) (`npm run assets` rebuilds them from her WhatsApp exports). The home hero photo (`frontend/public/images/hero/hero-wide.webp` and its portrait crop) is an **AI-generated styled image** made in Khansa's look (pink lambeth piping, red bows, gold board), generated with Figma AI. It is used as atmosphere only: it isn't linked to a product or price, and the "Recently baked by Khansa" strip under it shows her real cakes. Swap it for a real photo whenever one is available.
 
+## SEO
+
+- **Search Console:** verified with `frontend/public/google421178e98d8e57ba.html`; submit `https://<domain>/sitemap.xml` there.
+- **`/sitemap.xml`** (`api/sitemap.js`): every public page, each menu category and every cake, with its photos and video, built from the live database.
+- **`/robots.txt`** (`api/robots.js`): keeps admin, checkout, account and order pages out, and points at the sitemap with an absolute URL.
+- **Cake pages** (`api/cake.js`): `/cakes/:slug` is served with that cake's title, description, canonical URL, a 1200x630 JPEG share image and Product + Breadcrumb structured data in the HTML, so WhatsApp and Facebook previews show the right cake. The React app then takes over.
+- **In the app** (`useSeo`): per-page title, description, canonical URL, Open Graph and X tags, and structured data (Bakery on the home page, Product on cake pages, FAQPage on the FAQ). Checkout, account, admin and order pages are `noindex`.
+- **Domain:** absolute URLs come from `SITE_URL` (set on Vercel). After adding a custom domain, update `SITE_URL` and redeploy.
+- Placeholder contact details are kept out of structured data until Khansa's real phone number is saved in Admin → Settings.
+
 ## Before going live
 
 1. **Real business details** in Admin → Settings: WhatsApp and phone (placeholders are `0300 0000000`), email, Instagram, pickup area, JazzCash / Easypaisa / bank accounts, delivery zones and fees. The site assumes Karachi, Gulshan-e-Iqbal; change it there if needed.

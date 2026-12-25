@@ -25,25 +25,20 @@ function Item({ q, children }) {
   );
 }
 
-export default function Faq() {
-  const config = useConfig();
-  useSeo({ title: "FAQs", description: "Answers about ordering, notice periods, delivery areas, payments, eggless and halal cakes at Cake By Khansa." });
-  if (!config) return <PageLoader />;
-  const { policies, ordering, delivery, brand } = config;
-
-  const faqs = [
+function buildFaqs({ policies, ordering, delivery, brand }) {
+  return [
     ["How much notice do you need?", policies.ordering],
     ["What size cake do I need?", (
       <>
         As a rough guide: 1 lb serves 4–6, 2 lb serves 10–14, 3 lb serves 16–22 and 4 lb serves 25–30. The cake builder suggests a size from your guest count. <Link to="/custom-cake" className="text-rose-600 underline">Try it</Link>.
       </>
-    )],
+    ), "As a rough guide: 1 lb serves 4–6, 2 lb serves 10–14, 3 lb serves 16–22 and 4 lb serves 25–30. The cake builder on our website suggests a size from your guest count."],
     ["How do I pay?", policies.payment],
     ["Do you deliver to my area?", (
       <>
         We deliver across {brand.city}: {delivery.zones.slice(0, 6).map((z) => z.name).join(", ")} and more. Fees start at {rs(Math.min(...delivery.zones.map((z) => z.fee)))}. {delivery.otherAreasNote}
       </>
-    )],
+    ), `We deliver across ${brand.city}: ${delivery.zones.slice(0, 6).map((z) => z.name).join(", ")} and more. Fees start at ${rs(Math.min(...delivery.zones.map((z) => z.fee)))}. ${delivery.otherAreasNote}`],
     ["Can I get a midnight surprise delivery?", "Yes! Choose the midnight surprise slot at checkout. It has a small extra fee because it's outside our usual hours."],
     ["Are your cakes halal? Do you make eggless cakes?", `${policies.ingredients} Eggless adds ${rs(ordering.egglessPerLb)} per pound.`],
     ["Can you copy a cake from a picture?", policies.customDesign],
@@ -53,9 +48,27 @@ export default function Faq() {
       <>
         Absolutely: logo cakes, sheet cakes for schools and offices, and cupcake or brownie boxes in bulk. <Link to="/contact" className="text-rose-600 underline">Send us the details</Link>.
       </>
-    )],
+    ), "Absolutely: logo cakes, sheet cakes for schools and offices, and cupcake or brownie boxes in bulk. Send us the details through the contact page."],
     ["Can Cherry, the website assistant, place my order?", "Yes. Cherry can suggest cakes, price custom designs, check open dates and place your order after you confirm the summary. She speaks English, Urdu and Roman Urdu."],
   ];
+}
+
+export default function Faq() {
+  const config = useConfig();
+  const faqs = config ? buildFaqs(config) : [];
+  useSeo({
+    title: "FAQs",
+    description: "Answers about ordering, notice periods, delivery areas, payments, eggless and halal cakes at Cake By Khansa.",
+    jsonLd: faqs.length
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqs.map(([q, a, text]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: text || a } })),
+        }
+      : undefined,
+  });
+  if (!config) return <PageLoader />;
+  const { brand } = config;
 
   return (
     <>

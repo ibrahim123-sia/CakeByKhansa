@@ -17,6 +17,37 @@ import { useConfig, useSeo } from "../hooks";
 
 const TIER_LABEL = { classic: "Classic", special: "Special", premium: "Premium" };
 
+function productSchema(p) {
+  const origin = window.location.origin;
+  const abs = (u) => (/^https?:/.test(u) ? u : `${origin}${u}`);
+  const prices = p.variants.map((v) => v.price);
+  const url = `${origin}/cakes/${p.slug}`;
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: p.name,
+      description: (p.description || p.tagline || "").slice(0, 500),
+      image: (p.images || []).slice(0, 4).map((i) => abs(i.url)),
+      sku: p.slug,
+      category: CATEGORY_LABELS[p.category],
+      brand: { "@type": "Brand", name: "Cake By Khansa" },
+      offers: { "@type": "AggregateOffer", priceCurrency: "PKR", lowPrice: Math.min(...prices), highPrice: Math.max(...prices), offerCount: prices.length, availability: "https://schema.org/InStock", url },
+      ...(p.numReviews > 0 ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating, reviewCount: p.numReviews, bestRating: 5 } } : {}),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+        { "@type": "ListItem", position: 2, name: "Menu", item: `${origin}/menu` },
+        { "@type": "ListItem", position: 3, name: CATEGORY_LABELS[p.category], item: `${origin}/menu?category=${p.category}` },
+        { "@type": "ListItem", position: 4, name: p.name, item: url },
+      ],
+    },
+  ];
+}
+
 function earliestFor(leadHours) {
   const d = new Date();
   d.setDate(d.getDate() + Math.max(1, Math.ceil((leadHours || 24) / 24)));
@@ -156,7 +187,7 @@ export default function Product() {
   const [attempted, setAttempted] = useState(false);
   const [extrasOpen, setExtrasOpen] = useState(false);
 
-  useSeo({ title: product?.name, description: product?.tagline, image: product?.images?.[0]?.url });
+  useSeo({ title: product?.name, description: product?.tagline, image: product?.images?.[0]?.url, jsonLd: product ? productSchema(product) : undefined });
 
   useEffect(() => {
     let live = true;

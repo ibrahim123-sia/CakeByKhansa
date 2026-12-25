@@ -2,29 +2,66 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 
 const SITE = "Cake By Khansa";
+// Query parameters that make a different page; everything else (sort, search)
+// shares the canonical URL of the page without it.
+const CANONICAL_PARAMS = ["category"];
 
-// Per-page title, description and canonical link.
-export function useSeo({ title, description, image, noindex = false } = {}) {
+function setMeta(attr, key, value) {
+  let el = document.head.querySelector(`meta[${attr}="${key}"]`);
+  if (!el) {
+    el = document.createElement("meta");
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute("content", value);
+}
+
+function setCanonical(href) {
+  let el = document.head.querySelector('link[rel="canonical"]');
+  if (!el) {
+    el = document.createElement("link");
+    el.setAttribute("rel", "canonical");
+    document.head.appendChild(el);
+  }
+  el.setAttribute("href", href);
+}
+
+// Per-page title, description, canonical URL, share tags and structured data.
+export function useSeo({ title, description, image, noindex = false, jsonLd } = {}) {
+  const ld = jsonLd ? JSON.stringify(jsonLd) : "";
   useEffect(() => {
-    document.title = title ? `${title} · ${SITE}` : `${SITE} · Custom Cakes, Cupcakes & Desserts in Karachi`;
-    const set = (selector, attr, value) => {
-      let el = document.head.querySelector(selector);
-      if (!el) {
-        el = document.createElement("meta");
-        const [, key, name] = selector.match(/\[(\w+)="([^"]+)"\]/);
-        el.setAttribute(key, name);
-        document.head.appendChild(el);
-      }
-      el.setAttribute(attr, value);
-    };
+    const origin = window.location.origin;
+    const fullTitle = title ? `${title} · ${SITE}` : `${SITE} · Custom Cakes, Cupcakes & Desserts in Karachi`;
+    document.title = fullTitle;
+
+    const params = new URLSearchParams(window.location.search);
+    const kept = new URLSearchParams(CANONICAL_PARAMS.filter((k) => params.get(k)).map((k) => [k, params.get(k)]));
+    const canonical = `${origin}${window.location.pathname}${kept.toString() ? `?${kept}` : ""}`;
+    setCanonical(canonical);
+
+    const img = image ? (/^https?:/.test(image) ? image : `${origin}${image}`) : `${origin}/og-image.jpg`;
     if (description) {
-      set('meta[name="description"]', "content", description);
-      set('meta[property="og:description"]', "content", description);
+      setMeta("name", "description", description);
+      setMeta("property", "og:description", description);
+      setMeta("name", "twitter:description", description);
     }
-    set('meta[property="og:title"]', "content", document.title);
-    if (image) set('meta[property="og:image"]', "content", image);
-    set('meta[name="robots"]', "content", noindex ? "noindex" : "index,follow");
-  }, [title, description, image, noindex]);
+    setMeta("property", "og:title", fullTitle);
+    setMeta("name", "twitter:title", fullTitle);
+    setMeta("property", "og:url", canonical);
+    setMeta("property", "og:image", img);
+    setMeta("name", "twitter:image", img);
+    setMeta("name", "robots", noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large");
+
+    // Server-rendered cake pages already carry their data; drop it on navigation.
+    document.head.querySelectorAll("script[data-page-ld], #ld-product, #ld-breadcrumbs").forEach((el) => el.remove());
+    if (ld) {
+      const script = document.createElement("script");
+      script.type = "application/ld+json";
+      script.dataset.pageLd = "true";
+      script.textContent = ld.replace(/</g, "\u003c");
+      document.head.appendChild(script);
+    }
+  }, [title, description, image, noindex, ld]);
 }
 
 export const useConfig = () => useSelector((s) => s.config.data);

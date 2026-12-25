@@ -6,7 +6,7 @@ import { Reveal, SectionHeading, Scallop, Stars, Img } from "../components/ui";
 import ProductCard, { ProductSkeleton } from "../components/product/ProductCard";
 import CakePreview from "../components/builder/CakePreview";
 import api from "../lib/api";
-import { useSeo } from "../hooks";
+import { useConfig, useSeo } from "../hooks";
 
 const OCCASIONS = [
   { id: "birthday", title: "Birthdays", note: "From first birthdays to fiftieths", img: "/images/cakes/pink-butterfly-garden.webp" },
@@ -321,8 +321,39 @@ function MeetKhansa() {
   );
 }
 
+// Placeholder contact details (from the starting settings) never go to Google.
+const isRealPhone = (p) => p && !/0000000/.test(p);
+
+function bakerySchema(config) {
+  const origin = window.location.origin;
+  const b = config?.brand;
+  if (!b) return undefined;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Bakery",
+    "@id": `${origin}/#bakery`,
+    name: b.name,
+    description: b.tagline,
+    url: `${origin}/`,
+    image: [`${origin}/og-image.jpg`, `${origin}/images/cakes/vintage-bow.webp`],
+    logo: `${origin}/icon-512.png`,
+    ...(isRealPhone(b.phone) ? { telephone: b.phone } : {}),
+    address: { "@type": "PostalAddress", addressLocality: b.city, addressRegion: "Sindh", addressCountry: "PK", streetAddress: b.area },
+    areaServed: { "@type": "City", name: b.city },
+    priceRange: "Rs. 1,000 – 15,000",
+    servesCuisine: ["Cakes", "Cupcakes", "Brownies", "Desserts"],
+    currenciesAccepted: "PKR",
+    paymentAccepted: (config.payment?.methods || []).map((m) => m.label).join(", "),
+    sameAs: [b.instagram && `https://www.instagram.com/${b.instagram}`, b.tiktok && `https://www.tiktok.com/@${b.tiktok}`].filter(Boolean),
+  };
+}
+
 export default function Home() {
-  useSeo({ description: "Custom theme cakes, bento cakes, cupcakes and brownies, baked at home in Karachi by Khansa. Design your cake online and order for delivery or pickup." });
+  const config = useConfig();
+  useSeo({
+    description: "Custom theme cakes, bento cakes, cupcakes and brownies, baked at home in Karachi by Khansa. Design your cake online and order for delivery or pickup.",
+    jsonLd: bakerySchema(config),
+  });
   return (
     <>
       <Hero />

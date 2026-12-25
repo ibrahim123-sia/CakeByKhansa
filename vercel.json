@@ -7,9 +7,32 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 60
+    },
+    "api/cake.js": {
+      "maxDuration": 15,
+      "includeFiles": "frontend/dist/index.html"
+    },
+    "api/sitemap.js": {
+      "maxDuration": 15,
+      "includeFiles": "frontend/src/data/videos.json"
+    },
+    "api/robots.js": {
+      "maxDuration": 5
     }
   },
   "rewrites": [
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/robots"
+    },
+    {
+      "source": "/cakes/:slug",
+      "destination": "/api/cake?slug=:slug"
+    },
     {
       "source": "/api/(.*)",
       "destination": "/api"

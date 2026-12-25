@@ -193,6 +193,18 @@ def save_webp(im, path, max_side, quality=82):
     return im.size
 
 
+def build_share_images():
+    """1200x630 JPEG link previews (WhatsApp, Facebook) from each cake's main photo."""
+    out = os.path.join(PUBLIC, "images", "og")
+    os.makedirs(out, exist_ok=True)
+    for slug, _ in PRODUCT_PHOTOS.items():
+        if slug[-2:-1] == "-" and slug[-1].isdigit():
+            continue
+        im = Image.open(os.path.join(PUBLIC, "images", "cakes", f"{slug}.webp")).convert("RGB")
+        im = ImageOps.fit(im, (1200, 630), Image.LANCZOS, centering=(0.5, 0.42))
+        im.save(os.path.join(out, f"{slug}.jpg"), quality=82, optimize=True, progressive=True)
+
+
 def main(src):
     photos = sorted(glob.glob(os.path.join(src, "*.jpeg")))
     if len(photos) < 98:
@@ -216,6 +228,7 @@ def main(src):
     with open(os.path.join(ROOT, "frontend", "src", "data", "gallery.json"), "w") as fh:
         json.dump(gallery, fh, indent=1)
 
+    build_share_images()
     videos = build_videos(src)
 
     # Brand marks: favicon and app icons from the profile picture.
@@ -224,14 +237,18 @@ def main(src):
         logo.resize((size, size), Image.LANCZOS).save(os.path.join(PUBLIC, name))
     logo.resize((48, 48), Image.LANCZOS).save(os.path.join(PUBLIC, "favicon.ico"), sizes=[(16, 16), (32, 32), (48, 48)])
     save_webp(logo.convert("RGB"), os.path.join(PUBLIC, "images", "brand", "logo-round.webp"), 600, 90)
+    # Default link preview: the Facebook cover filled to 1200x630 (its logo sits in the middle).
     cover = Image.open(os.path.join(src, "CakeByKhansa_FB_Cover.png")).convert("RGB")
-    cover.resize((1200, int(1200 * cover.height / cover.width)), Image.LANCZOS).save(os.path.join(PUBLIC, "og-image.jpg"), quality=86)
+    share = ImageOps.fit(cover, (1200, 630), Image.LANCZOS, centering=(0.5, 0.5))
+    share.save(os.path.join(PUBLIC, "og-image.jpg"), quality=86, optimize=True, progressive=True)
 
     print(f"{len(PRODUCT_PHOTOS)} product photos, {len(gallery)} gallery photos, {len(videos)} videos")
 
 
 if __name__ == "__main__":
-    if "--videos-only" in sys.argv:
+    if "--share-only" in sys.argv:
+        build_share_images()
+    elif "--videos-only" in sys.argv:
         print(len(build_videos(sys.argv[1])), "videos")
     else:
         main(sys.argv[1])
