@@ -166,6 +166,12 @@ export default function CustomCake() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // Single-choice steps move on by themselves once something is picked.
+  const choose = (patch, nextStep) => {
+    set(patch);
+    setTimeout(() => go(nextStep), 280);
+  };
+
   const onFiles = async (files) => {
     const room = 3 - spec.referenceImages.length;
     const list = [...files].slice(0, room);
@@ -221,7 +227,7 @@ export default function CustomCake() {
       <p className="mt-2 text-sm text-cocoa-500">It helps us suggest designs and the right message.</p>
       <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3">
         {config.occasions.map((o) => (
-          <OptionCard key={o.id} on={spec.occasion === o.id} onClick={() => set({ occasion: o.id })} className="py-5">
+          <OptionCard key={o.id} on={spec.occasion === o.id} onClick={() => choose({ occasion: o.id }, 1)} className="py-5">
             <span className="text-sm font-medium text-cocoa-800">{o.name}</span>
           </OptionCard>
         ))}
@@ -233,7 +239,7 @@ export default function CustomCake() {
       <p className="mt-2 text-sm text-cocoa-500">The finish sets the look, the price per pound and how much notice we need.</p>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {config.styles.map((s) => (
-          <OptionCard key={s.id} on={spec.styleId === s.id} onClick={() => set({ styleId: s.id, ...(s.id === "fondant" && spec.finish === "rosettes" ? { finish: "smooth" } : {}) })} className="flex gap-4 p-3">
+          <OptionCard key={s.id} on={spec.styleId === s.id} onClick={() => choose({ styleId: s.id, ...(s.id === "fondant" && spec.finish === "rosettes" ? { finish: "smooth" } : {}) }, 2)} className="flex gap-4 p-3">
             <img src={STYLE_IMAGES[s.id] || STYLE_IMAGES.cream} alt="" className="h-24 w-20 shrink-0 rounded-xl object-cover" loading="lazy" />
             <span className="min-w-0 py-1 pr-6">
               <span className="block font-display text-xl text-cocoa-800">{s.name}</span>
@@ -546,17 +552,23 @@ export default function CustomCake() {
             </AnimatePresence>
           </div>
 
-          <div className="mt-10 flex items-center justify-between gap-3 border-t border-cocoa-800/10 pt-6">
-            <button onClick={() => go(Math.max(0, step - 1))} disabled={step === 0} className="btn-ghost">
-              <HiArrowLeft /> Back
+          {/* Sticky so the next step is always one tap away, however long the step. */}
+          <div className="sticky bottom-0 z-30 -mx-4 mt-10 flex items-center gap-3 border-t border-cocoa-800/10 bg-cream/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-t-2xl sm:px-0">
+            <button onClick={() => go(Math.max(0, step - 1))} disabled={step === 0} className="btn-ghost px-3" aria-label="Previous step">
+              <HiArrowLeft /> <span className="hidden sm:inline">Back</span>
             </button>
+            <div className="min-w-0 flex-1 text-right sm:text-left">
+              <p className="text-[10px] uppercase tracking-[.16em] text-cocoa-400">{quote ? "Your price" : "From"}</p>
+              <p className="font-display text-xl leading-none tabular-nums text-cocoa-900">{rs(price + addonsTotal)}</p>
+            </div>
             {step < STEPS.length - 1 ? (
-              <button onClick={() => go(step + 1)} disabled={!canNext} className="btn-primary px-8">
-                Next: {STEPS[step + 1]} <HiArrowRight />
+              <button onClick={() => go(step + 1)} disabled={!canNext} className="btn-primary px-6 sm:px-8">
+                <span className="sm:hidden">Next</span>
+                <span className="hidden sm:inline">Next: {STEPS[step + 1]}</span> <HiArrowRight />
               </button>
             ) : (
-              <button onClick={addToBox} disabled={busy} className="btn-rose px-8 py-4">
-                {busy ? <Spinner /> : <>Add to box · {rs(price + addonsTotal)}</>}
+              <button onClick={addToBox} disabled={busy} className="btn-rose px-6 sm:px-8">
+                {busy ? <Spinner /> : "Add to box"}
               </button>
             )}
           </div>

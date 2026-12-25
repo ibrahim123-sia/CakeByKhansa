@@ -6,6 +6,7 @@ import { Reveal, SectionHeading, Scallop, Stars, Img } from "../components/ui";
 import ProductCard, { ProductSkeleton } from "../components/product/ProductCard";
 import CakePreview from "../components/builder/CakePreview";
 import api from "../lib/api";
+import { rs } from "../lib/format";
 import { useSeo } from "../hooks";
 
 const OCCASIONS = [
@@ -38,6 +39,11 @@ function Hero() {
   const yBig = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 90]);
   const ySmall = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -60]);
   const words = ["Baked", "at", "home,"];
+  const [heroPrice, setHeroPrice] = useState(null);
+
+  useEffect(() => {
+    api.get("/products/vintage-bow").then(({ data }) => setHeroPrice(data.fromPrice)).catch(() => {});
+  }, []);
 
   return (
     <section ref={ref} className="grain relative -mt-[var(--header-h)] overflow-hidden bg-gradient-to-b from-blush-100 via-blush-50 to-cream pt-[var(--header-h)]">
@@ -78,14 +84,30 @@ function Hero() {
           </Reveal>
         </div>
 
-        <div className="relative mx-auto w-full max-w-[340px] sm:max-w-[460px]">
+        <div className="relative mx-auto w-full max-w-[340px] sm:max-w-[440px]">
+          <div className="absolute -right-10 top-10 -z-0 aspect-square w-[85%] rounded-full bg-blush-200/60 sm:-right-16" aria-hidden="true" />
           <motion.div style={{ y: yBig }} className="relative">
-            <motion.div initial={reduce ? false : { clipPath: "inset(100% 0 0 0 round 999px 999px 24px 24px)" }} animate={{ clipPath: "inset(0% 0 0 0 round 999px 999px 24px 24px)" }} transition={{ duration: 1.4, delay: 0.2, ease: [0.65, 0, 0.35, 1] }} className="overflow-hidden rounded-arch border-[10px] border-white shadow-lift">
-              <img src="/images/cakes/vintage-bow.webp" alt="Vintage bow cake with pink lambeth piping and a gold Happy Birthday topper" fetchpriority="high" className="aspect-[4/5] w-full object-cover" />
+            <Link to="/cakes/vintage-bow" aria-label="Vintage Bow Cake" className="block">
+              <motion.div initial={reduce ? false : { clipPath: "inset(100% 0 0 0 round 999px 999px 24px 24px)" }} animate={{ clipPath: "inset(0% 0 0 0 round 999px 999px 24px 24px)" }} transition={{ duration: 1.4, delay: 0.2, ease: [0.65, 0, 0.35, 1] }} className="overflow-hidden rounded-arch border-[8px] border-white shadow-lift">
+                <img src="/images/hero/hero-cake.webp" width="900" height="1125" alt="Vintage bow cake with pink lambeth piping, red satin bows and a gold Happy Birthday topper" fetchpriority="high" className="aspect-[4/5] w-full object-cover" />
+              </motion.div>
+            </Link>
+            <motion.div initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 1.1 }} className="absolute -left-3 bottom-8 z-20 sm:-left-8">
+              <Link to="/cakes/vintage-bow" className="group flex items-center gap-3 rounded-full bg-cream/95 py-2 pl-4 pr-3 shadow-lift backdrop-blur transition hover:bg-white">
+                <span className="leading-tight">
+                  <span className="block font-display text-[17px] text-cocoa-800">Vintage Bow Cake</span>
+                  <span className="text-xs text-cocoa-500">{heroPrice ? `from ${rs(heroPrice)}` : "Signature cake"}</span>
+                </span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-cocoa-800 text-cream transition group-hover:bg-rose-600">
+                  <HiArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </Link>
             </motion.div>
           </motion.div>
-          <motion.div style={{ y: ySmall }} initial={reduce ? false : { opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, delay: 0.9 }} className="absolute -bottom-6 -right-3 z-20 w-28 overflow-hidden rounded-full border-[5px] border-white shadow-lift sm:w-36 lg:-right-8">
-            <img src="/images/cakes/be-mine-bento.webp" alt="Be Mine bento cake" className="aspect-square w-full object-cover" />
+          <motion.div style={{ y: ySmall }} initial={reduce ? false : { opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, delay: 0.9 }} className="absolute -right-3 -top-4 z-20 w-24 sm:-right-8 sm:w-32">
+            <Link to="/cakes/be-mine-bento" aria-label="Be Mine Bento" className="block overflow-hidden rounded-full border-[5px] border-white shadow-lift transition hover:scale-105">
+              <img src="/images/hero/hero-bento.webp" width="420" height="420" alt="Be Mine bento cake with red hearts" className="aspect-square w-full object-cover" />
+            </Link>
           </motion.div>
         </div>
       </div>

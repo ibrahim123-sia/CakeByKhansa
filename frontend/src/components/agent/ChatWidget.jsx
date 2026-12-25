@@ -17,6 +17,14 @@ const SUGGESTIONS = [
   "Track my order",
 ];
 
+// Pages with a sticky action bar at the bottom lift the launcher above it,
+// so it never covers "Next" or "Add to box".
+function launcherOffset(pathname) {
+  if (pathname.startsWith("/custom-cake")) return "bottom-24 sm:bottom-24";
+  if (pathname.startsWith("/cakes/")) return "bottom-32 sm:bottom-6";
+  return "bottom-4 sm:bottom-6";
+}
+
 // Cherry: a cherry like the one on top of Khansa's logo.
 export function CherryAvatar({ className = "h-9 w-9" }) {
   return (
@@ -120,7 +128,7 @@ export default function ChatWidget() {
 
   return (
     <>
-      <div className="fixed bottom-4 right-4 z-[65] sm:bottom-6 sm:right-6">
+      <div className={cls("fixed right-4 z-[65] sm:right-6", launcherOffset(pathname))}>
         <button
           onClick={() => dispatch(toggleAgent())}
           className={cls("group flex items-center gap-2 rounded-full bg-cocoa-800 p-1.5 text-cream shadow-lift transition hover:bg-cocoa-900", !open && "sm:pr-5")}
