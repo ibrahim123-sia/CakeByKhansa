@@ -1,12 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, useScroll, useTransform, useReducedMotion, AnimatePresence } from "framer-motion";
+import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
 import { HiArrowRight, HiOutlineSparkles, HiOutlineCalendarDays, HiOutlineCreditCard, HiOutlineTruck } from "react-icons/hi2";
 import { Reveal, SectionHeading, Scallop, Stars, Img } from "../components/ui";
 import ProductCard, { ProductSkeleton } from "../components/product/ProductCard";
 import CakePreview from "../components/builder/CakePreview";
 import api from "../lib/api";
-import { rs } from "../lib/format";
 import { useSeo } from "../hooks";
 
 const OCCASIONS = [
@@ -32,87 +31,82 @@ const DEMO_DESIGNS = [
   { styleId: "fondant", weightLb: 3, colours: ["#CFE3EC", "#7DA7C2"], finish: "ruffles", topper: "candles", messageOnBoard: "Ali turns 1" },
 ];
 
-function Hero() {
-  const ref = useRef(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const yBig = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 90]);
-  const ySmall = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -60]);
-  const words = ["Baked", "at", "home,"];
-  const [heroPrice, setHeroPrice] = useState(null);
+// Real cakes shown under the hero, so the styled photo above sits next to
+// Khansa's actual work.
+const RECENT = [
+  { slug: "pink-butterfly-garden", name: "Pink Butterfly Garden" },
+  { slug: "unicorn-dream-theme", name: "Unicorn Dream" },
+  { slug: "be-mine-bento", name: "Be Mine Bento" },
+  { slug: "rose-swirl-cupcakes", name: "Rose Swirl Cupcakes" },
+];
 
-  useEffect(() => {
-    api.get("/products/vintage-bow").then(({ data }) => setHeroPrice(data.fromPrice)).catch(() => {});
-  }, []);
+function Hero() {
+  const reduce = useReducedMotion();
+  const ease = [0.22, 1, 0.36, 1];
+  const rise = (delay) => (reduce ? {} : { initial: { opacity: 0, y: 22 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, delay, ease } });
 
   return (
-    <section ref={ref} className="relative -mt-[var(--header-h)] overflow-hidden bg-cream pt-[var(--header-h)]">
-      <div className="container-page relative grid items-center gap-10 pb-14 pt-8 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:pb-28 lg:pt-14">
-        <div className="relative z-10">
-          <Reveal>
-            <p className="eyebrow flex items-center gap-3">
-              <span className="h-px w-8 bg-rose-400" /> Home bakery · Karachi
-            </p>
-          </Reveal>
-          <h1 className="mt-6 text-display-xl text-cocoa-800">
-            {words.map((w, i) => (
-              <motion.span key={w} className="mr-[0.22em] inline-block" initial={reduce ? false : { opacity: 0, y: 40, rotate: 2 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ duration: 0.9, delay: 0.15 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}>
-                {w}
-              </motion.span>
-            ))}
-            <motion.span className="script mt-1 block text-[1.08em] leading-[1.05] lg:text-[0.78em] lg:leading-[1.15]" initial={reduce ? false : { opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1.1, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}>
-              made to remember.
-            </motion.span>
-          </h1>
-          <Reveal delay={0.7}>
-            <p className="mt-7 max-w-lg text-[16px] leading-relaxed text-cocoa-500">
-              Custom theme cakes, dreamy bento cakes, cupcakes and the fudgiest brownies, hand-made by Khansa for birthdays, nikkahs, Eid and every little milestone in between.
-            </p>
-          </Reveal>
-          <Reveal delay={0.8}>
-            <div className="mt-9 flex flex-wrap items-center gap-3">
-              <Link to="/custom-cake" className="btn-primary group px-7 py-4">
-                Design your cake <HiArrowRight className="transition-transform group-hover:translate-x-1" />
-              </Link>
-              <Link to="/menu" className="btn-outline px-7 py-4">
-                Browse the menu
+    <section className="relative -mt-[var(--header-h)] overflow-hidden bg-cream">
+      {/* Photo: full-bleed behind the copy on large screens, a portrait crop on top on phones. */}
+      <motion.picture
+        className="relative block h-[62vh] max-h-[560px] min-h-[380px] lg:absolute lg:inset-0 lg:h-auto lg:max-h-none"
+        initial={reduce ? false : { opacity: 0, scale: 1.04 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 1.6, ease }}
+      >
+        <source media="(min-width: 1024px)" srcSet="/images/hero/hero-wide.webp" width="1536" height="864" />
+        <img
+          src="/images/hero/hero-portrait.webp"
+          width="691"
+          height="864"
+          alt="Vintage buttercream cake with pink piping, red satin bows and pastel butterflies on a gold board"
+          fetchpriority="high"
+          className="h-full w-full object-cover object-center lg:object-[70%_center]"
+        />
+      </motion.picture>
+      {/* Cream wash so the copy reads over the photo. */}
+      <div className="pointer-events-none absolute inset-x-0 top-[calc(min(62vh,560px)-7rem)] h-28 bg-gradient-to-t from-cream via-cream/70 to-transparent lg:hidden" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-cream via-cream/85 to-transparent lg:block lg:via-[38%] lg:to-[62%]" aria-hidden="true" />
+
+      <div className="container-page relative -mt-6 pb-16 lg:mt-0 lg:flex lg:min-h-[min(88vh,780px)] lg:items-center lg:pb-24 lg:pt-[calc(var(--header-h)+24px)]">
+        <div className="max-w-xl lg:max-w-[640px]">
+          <motion.p {...rise(0.2)} className="eyebrow flex items-center gap-3">
+            <span className="h-px w-8 bg-rose-400" /> Home bakery · Karachi
+          </motion.p>
+          <motion.h1 {...rise(0.3)} className="mt-5 text-display-xl text-cocoa-800 lg:text-[5.4rem]">
+            Baked at home,
+            <span className="script mt-1 block text-[0.82em] leading-[1.15]">made to remember.</span>
+          </motion.h1>
+          <motion.p {...rise(0.45)} className="mt-6 max-w-md text-[16px] leading-relaxed text-cocoa-600">
+            Custom theme cakes, bento cakes, cupcakes and the fudgiest brownies, hand-made by Khansa for birthdays, nikkahs, Eid and every milestone in between.
+          </motion.p>
+          <motion.div {...rise(0.55)} className="mt-8 flex flex-wrap items-center gap-3">
+            <Link to="/custom-cake" className="btn-primary group px-7 py-4">
+              Design your cake <HiArrowRight className="transition-transform group-hover:translate-x-1" />
+            </Link>
+            <Link to="/menu" className="btn-outline bg-cream/60 px-7 py-4 backdrop-blur">
+              Browse the menu
+            </Link>
+          </motion.div>
+          <motion.div {...rise(0.7)} className="mt-10">
+            <p className="text-[11px] font-medium uppercase tracking-[.2em] text-cocoa-500">Recently baked by Khansa</p>
+            <div className="mt-3 flex items-center gap-3">
+              {RECENT.map((c) => (
+                <Link key={c.slug} to={`/cakes/${c.slug}`} title={c.name} className="group relative h-14 w-14 overflow-hidden rounded-2xl border-2 border-white shadow-soft sm:h-16 sm:w-16">
+                  <img src={`/images/hero/thumbs/${c.slug}.webp`} alt={c.name} width="176" height="176" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
+                </Link>
+              ))}
+              <Link to="/gallery" className="ml-1 inline-flex items-center gap-1 text-sm font-medium text-cocoa-700 hover:text-rose-600">
+                Gallery <HiArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
-          </Reveal>
-          <Reveal delay={0.9}>
-            <p className="mt-10 text-xs tracking-wide text-cocoa-400">100% halal · Delivery across Karachi · Order 24 hours ahead</p>
-          </Reveal>
-        </div>
-
-        <div className="relative mx-auto w-full max-w-[340px] sm:max-w-[440px]">
-          {/* A thin gold arch offset behind the photo, like the ring on Khansa's logo. */}
-          <div className="absolute inset-0 translate-x-3 translate-y-3 rounded-arch border border-gold-400/80 sm:translate-x-5 sm:translate-y-5" aria-hidden="true" />
-          <motion.div style={{ y: yBig }} className="relative">
-            <Link to="/cakes/vintage-bow" aria-label="Vintage Bow Cake" className="block">
-              <motion.div initial={reduce ? false : { clipPath: "inset(100% 0 0 0 round 999px 999px 24px 24px)" }} animate={{ clipPath: "inset(0% 0 0 0 round 999px 999px 24px 24px)" }} transition={{ duration: 1.4, delay: 0.2, ease: [0.65, 0, 0.35, 1] }} className="overflow-hidden rounded-arch shadow-[0_30px_60px_-30px_rgba(53,38,33,.35)]">
-                <img src="/images/hero/hero-cake.webp" width="900" height="1125" alt="Vintage bow cake with pink lambeth piping, red satin bows and a gold Happy Birthday topper" fetchpriority="high" className="aspect-[4/5] w-full object-cover" />
-              </motion.div>
-            </Link>
-            <motion.div initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 1.1 }} className="absolute -left-3 bottom-8 z-20 sm:-left-8">
-              <Link to="/cakes/vintage-bow" className="group flex items-center gap-3 rounded-full bg-cream/95 py-2 pl-4 pr-3 shadow-lift backdrop-blur transition hover:bg-white">
-                <span className="leading-tight">
-                  <span className="block font-display text-[17px] text-cocoa-800">Vintage Bow Cake</span>
-                  <span className="text-xs text-cocoa-500">{heroPrice ? `from ${rs(heroPrice)}` : "Signature cake"}</span>
-                </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-cocoa-800 text-cream transition group-hover:bg-rose-600">
-                  <HiArrowRight className="h-3.5 w-3.5" />
-                </span>
-              </Link>
-            </motion.div>
           </motion.div>
-          <motion.div style={{ y: ySmall }} initial={reduce ? false : { opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, delay: 0.9 }} className="absolute -right-3 -top-4 z-20 w-24 sm:-right-8 sm:w-32">
-            <Link to="/cakes/be-mine-bento" aria-label="Be Mine Bento" className="block overflow-hidden rounded-full border-[5px] border-white shadow-lift transition hover:scale-105">
-              <img src="/images/hero/hero-bento.webp" width="420" height="420" alt="Be Mine bento cake with red hearts" className="aspect-square w-full object-cover" />
-            </Link>
-          </motion.div>
+          <motion.p {...rise(0.8)} className="mt-8 text-xs tracking-wide text-cocoa-500">
+            100% halal · Delivery across Karachi · Order 24 hours ahead
+          </motion.p>
         </div>
       </div>
-      <Scallop color="#FBF6F0" className="absolute bottom-0 left-0" flip />
+      <Scallop color="#FBF6F0" className="absolute bottom-0 left-0 hidden lg:block" flip />
     </section>
   );
 }

@@ -13,7 +13,7 @@ import os
 import subprocess
 import sys
 
-from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUBLIC = os.path.join(ROOT, "frontend", "public")
@@ -155,26 +155,6 @@ def save_webp(im, path, max_side, quality=82):
     return im.size
 
 
-def grade(im):
-    """Gentle lift for phone photos: a touch brighter, warmer and crisper."""
-    im = ImageEnhance.Brightness(im).enhance(1.04)
-    im = ImageEnhance.Contrast(im).enhance(1.06)
-    im = ImageEnhance.Color(im).enhance(1.08)
-    r, g, b = im.split()
-    im = Image.merge("RGB", (r.point(lambda v: min(255, int(v * 1.025))), g, b.point(lambda v: int(v * 0.975))))
-    return im.filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=3))
-
-
-def build_hero(load):
-    """Home hero: the vintage bow cake cropped to 4:5 without the floor, and the Be Mine bento."""
-    out = os.path.join(PUBLIC, "images", "hero")
-    os.makedirs(out, exist_ok=True)
-    grade(load(81).crop((0, 300, 900, 1425))).save(os.path.join(out, "hero-cake.webp"), "WEBP", quality=86, method=6)
-    side = grade(load(89).crop((40, 20, 679, 659)))
-    side.thumbnail((420, 420), Image.LANCZOS)
-    side.save(os.path.join(out, "hero-bento.webp"), "WEBP", quality=86, method=6)
-
-
 def main(src):
     photos = sorted(glob.glob(os.path.join(src, "*.jpeg")))
     if len(photos) < 98:
@@ -185,8 +165,6 @@ def main(src):
 
     for slug, (index, mode) in PRODUCT_PHOTOS.items():
         save_webp(crop(load(index), mode), os.path.join(PUBLIC, "images", "cakes", f"{slug}.webp"), 1100)
-
-    build_hero(load)
 
     tags_by_index = {}
     for tag, indexes in GALLERY_TAGS.items():

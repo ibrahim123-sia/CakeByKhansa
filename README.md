@@ -51,6 +51,10 @@ With no `MONGODB_URI`, the API starts a local MongoDB that keeps its data in `ba
 | `npm run seed -- --remove-samples` | Delete the sample orders and reviews |
 | `npm run assets -- "<WhatsApp export folder>"` | Rebuild product photos, gallery, reels and icons from Khansa's raw exports |
 
+## Photos
+
+Every menu, gallery and reel image is one of Khansa's own cakes (`npm run assets` rebuilds them from her WhatsApp exports). The home hero photo (`frontend/public/images/hero/hero-wide.webp` and its portrait crop) is an **AI-generated styled image** made in Khansa's look (pink lambeth piping, red bows, gold board), generated with Figma AI. It is used as atmosphere only: it isn't linked to a product or price, and the "Recently baked by Khansa" strip under it shows her real cakes. Swap it for a real photo whenever one is available.
+
 ## Before going live
 
 1. **Real business details** in Admin → Settings: WhatsApp and phone (placeholders are `0300 0000000`), email, Instagram, pickup area, JazzCash / Easypaisa / bank accounts, delivery zones and fees. The site assumes Karachi, Gulshan-e-Iqbal; change it there if needed.
