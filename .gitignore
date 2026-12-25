@@ -8,3 +8,7 @@ backend/uploads/*
 *.log
 .DS_Store
 .vercel
+
+.vercel
+.env*
+!**/.env.example
