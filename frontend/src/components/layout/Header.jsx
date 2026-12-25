@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { AnimatePresence, motion } from "framer-motion";
-import { HiOutlineShoppingBag, HiOutlineUser, HiBars3, HiXMark, HiArrowRight } from "react-icons/hi2";
+import { HiOutlineShoppingBag, HiOutlineUser, HiBars3, HiXMark, HiArrowRight, HiChevronDown } from "react-icons/hi2";
 import { FaWhatsapp, FaInstagram } from "react-icons/fa6";
 import { Logo } from "../ui";
 import { openCart } from "../../store/slices";
@@ -10,8 +10,7 @@ import { useConfig, useScrolled } from "../../hooks";
 import { cls } from "../../lib/format";
 
 const NAV = [
-  { to: "/menu", label: "Menu" },
-  { to: "/custom-cake", label: "Design your cake" },
+  { to: "/menu", label: "Menu", mega: true },
   { to: "/gallery", label: "Gallery" },
   { to: "/classes", label: "Classes" },
   { to: "/about", label: "Our story" },
@@ -54,48 +53,62 @@ export default function Header() {
       <div className="container-page flex h-[var(--header-h)] items-center justify-between gap-4">
         <Logo compact={scrolled} />
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main" onMouseLeave={() => setMega(false)}>
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
           {NAV.map((item) => (
-            <div key={item.to} onMouseEnter={() => setMega(item.to === "/menu")} className="relative">
+            <div
+              key={item.to}
+              className="relative"
+              onMouseEnter={() => item.mega && setMega(true)}
+              onMouseLeave={() => item.mega && setMega(false)}
+              onFocus={() => item.mega && setMega(true)}
+              onBlur={(e) => item.mega && !e.currentTarget.contains(e.relatedTarget) && setMega(false)}
+              onKeyDown={(e) => e.key === "Escape" && setMega(false)}
+            >
               <NavLink
                 to={item.to}
-                className={({ isActive }) => cls("relative rounded-full px-4 py-2 text-[13px] tracking-wide transition-colors", isActive ? "text-rose-600" : "text-cocoa-700 hover:text-rose-600")}
+                aria-expanded={item.mega ? mega : undefined}
+                className={({ isActive }) => cls("relative inline-flex items-center gap-1 rounded-full px-4 py-2 text-[13px] tracking-wide transition-colors", isActive ? "text-rose-600" : "text-cocoa-700 hover:text-rose-600")}
               >
                 {({ isActive }) => (
                   <>
                     {item.label}
-                    {isActive && <motion.span layoutId="nav-dot" className="absolute -bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-rose-500" />}
+                    {item.mega && <HiChevronDown className={cls("h-3 w-3 transition-transform duration-300", mega && "rotate-180")} />}
+                    {isActive && <motion.span layoutId="nav-dot" className="absolute inset-x-0 -bottom-0.5 mx-auto h-1 w-1 rounded-full bg-rose-500" />}
                   </>
                 )}
               </NavLink>
+              {item.mega && (
+                <AnimatePresence>
+                  {mega && (
+                    // The plain wrapper does the positioning (framer-motion owns the
+                    // transform of the animated panel) and its top padding bridges
+                    // the gap so the panel doesn't close on the way down.
+                    <div className="absolute left-0 top-full z-50 pt-3">
+                      <motion.div
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 8 }}
+                        transition={{ duration: 0.2 }}
+                        className="w-[600px] rounded-3xl border border-cocoa-800/10 bg-cream p-4 shadow-lift"
+                      >
+                        <div className="grid grid-cols-2 gap-1">
+                          {MENU_PREVIEW.map((m) => (
+                            <Link key={m.to} to={m.to} className="group flex items-center gap-3 rounded-2xl p-2 transition hover:bg-blush-100/70">
+                              <img src={m.img} alt="" className="h-12 w-12 rounded-xl object-cover" loading="lazy" />
+                              <span className="text-sm text-cocoa-700 group-hover:text-rose-600">{m.label}</span>
+                            </Link>
+                          ))}
+                        </div>
+                        <Link to="/menu" className="mt-3 flex items-center justify-between rounded-2xl bg-blush-100/70 px-4 py-3 text-sm font-medium text-cocoa-800 hover:text-rose-600">
+                          See the full menu <HiArrowRight />
+                        </Link>
+                      </motion.div>
+                    </div>
+                  )}
+                </AnimatePresence>
+              )}
             </div>
           ))}
-          <AnimatePresence>
-            {mega && (
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 8 }}
-                transition={{ duration: 0.25 }}
-                className="absolute left-1/2 top-[calc(var(--header-h)-8px)] w-[760px] -translate-x-1/2 rounded-[28px] border border-cocoa-800/5 bg-cream/95 p-5 shadow-lift backdrop-blur-xl"
-              >
-                <div className="grid grid-cols-3 gap-3">
-                  {MENU_PREVIEW.map((m) => (
-                    <Link key={m.to} to={m.to} className="group flex items-center gap-3 rounded-2xl p-2 transition hover:bg-blush-100/70">
-                      <img src={m.img} alt="" className="h-14 w-14 rounded-xl object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
-                      <span className="text-sm text-cocoa-700 group-hover:text-rose-600">{m.label}</span>
-                    </Link>
-                  ))}
-                </div>
-                <div className="mt-4 flex items-center justify-between rounded-2xl bg-blush-100/70 px-5 py-3 text-sm">
-                  <span className="text-cocoa-600">Have something special in mind?</span>
-                  <Link to="/custom-cake" className="inline-flex items-center gap-1.5 font-medium text-rose-600">
-                    Design a custom cake <HiArrowRight />
-                  </Link>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </nav>
 
         <div className="flex items-center gap-1">
@@ -113,7 +126,7 @@ export default function Header() {
             </AnimatePresence>
           </button>
           <Link to="/custom-cake" className="btn-primary btn-sm ml-2 hidden md:inline-flex">
-            Order now
+            Design your cake
           </Link>
           <button onClick={() => setMobile(true)} className="rounded-full p-2.5 text-cocoa-800 hover:bg-blush-100 lg:hidden" aria-label="Open menu" aria-expanded={mobile}>
             <HiBars3 className="h-6 w-6" />
@@ -123,7 +136,7 @@ export default function Header() {
 
       <AnimatePresence>
         {mobile && (
-          <motion.div className="fixed inset-0 z-[60] flex flex-col bg-cream lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+          <motion.div className="fixed inset-0 z-[70] flex flex-col bg-cream lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
             <div className="container-page flex h-[var(--header-h)] items-center justify-between">
               <Logo compact />
               <button onClick={() => setMobile(false)} className="rounded-full p-2.5 hover:bg-blush-100" aria-label="Close menu">
@@ -131,7 +144,7 @@ export default function Header() {
               </button>
             </div>
             <nav className="container-page flex flex-1 flex-col justify-center gap-1 pb-10" aria-label="Mobile">
-              {[{ to: "/", label: "Home" }, ...NAV, { to: "/track", label: "Track order" }, { to: user ? "/account" : "/login", label: user ? "My account" : "Sign in" }].map((item, i) => (
+              {[{ to: "/", label: "Home" }, NAV[0], { to: "/custom-cake", label: "Design your cake" }, ...NAV.slice(1), { to: "/track", label: "Track order" }, { to: user ? "/account" : "/login", label: user ? "My account" : "Sign in" }].map((item, i) => (
                 <motion.div key={item.to} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 * i, duration: 0.4 }}>
                   <NavLink to={item.to} className={({ isActive }) => cls("block py-2 font-display text-4xl", isActive ? "text-rose-500" : "text-cocoa-800")}>
                     {item.label}

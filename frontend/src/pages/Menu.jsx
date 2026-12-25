@@ -95,7 +95,7 @@ export default function Menu() {
 
       <div className="sticky top-[var(--header-h)] z-30 border-b border-cocoa-800/[.06] bg-cream/90 backdrop-blur-xl">
         <div className="container-page">
-          <div className="scrollbar-none -mx-4 flex gap-1 overflow-x-auto px-4 py-3">
+          <div className="scrollbar-none -mx-4 flex gap-1 overflow-x-auto px-4 py-3 [mask-image:linear-gradient(to_right,#000_88%,transparent)] lg:[mask-image:none]">
             {[["all", "All", totalCount], ...Object.entries(CATEGORY_LABELS).map(([k, v]) => [k, v, counts[k]])].map(([key, label, n]) => (
               <button key={key} onClick={() => update({ category: key === "all" ? "" : key })} className={cls("relative shrink-0 rounded-full px-4 py-2 text-[13px] transition-colors", category === key ? "text-cream" : "text-cocoa-600 hover:text-cocoa-900")}>
                 {category === key && <motion.span layoutId="menu-tab" className="absolute inset-0 rounded-full bg-cocoa-800" transition={{ type: "spring", stiffness: 400, damping: 34 }} />}

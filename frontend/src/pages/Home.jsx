@@ -54,7 +54,7 @@ function Hero() {
                 {w}
               </motion.span>
             ))}
-            <motion.span className="script mt-1 block text-[1.08em] leading-[1.05]" initial={reduce ? false : { opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1.1, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}>
+            <motion.span className="script mt-1 block text-[1.08em] leading-[1.05] lg:text-[0.78em] lg:leading-[1.15]" initial={reduce ? false : { opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1.1, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}>
               made to remember.
             </motion.span>
           </h1>

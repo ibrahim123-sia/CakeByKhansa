@@ -157,7 +157,7 @@ export default function ChatWidget() {
                 <p className="font-display text-xl leading-none text-cocoa-800">Cherry</p>
                 <p className="mt-1 flex items-center gap-1.5 text-[11px] text-cocoa-500">
                   <span className={cls("h-1.5 w-1.5 rounded-full", enabled ? "bg-[#2f855a]" : "bg-cocoa-300")} />
-                  {enabled ? "Cake assistant · English, اردو, Roman Urdu" : "Offline right now"}
+                  {enabled ? "Online · English & Urdu" : "Offline right now"}
                 </p>
               </div>
               {config && (
