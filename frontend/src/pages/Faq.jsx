@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { HiPlus } from "react-icons/hi2";
-import { PageLoader, Reveal, Sprinkles } from "../components/ui";
+import { PageLoader, Reveal } from "../components/ui";
 import { rs, cls } from "../lib/format";
 import { useConfig, useSeo } from "../hooks";
 
@@ -60,12 +60,11 @@ export default function Faq() {
   return (
     <>
       <section className="grain relative overflow-hidden bg-gradient-to-b from-blush-100 to-cream pb-10 pt-16">
-        <Sprinkles />
         <div className="container-page relative text-center">
           <Reveal>
             <p className="eyebrow">Questions</p>
             <h1 className="mt-3 text-display-lg">
-              Good to <span className="script">know</span>
+              Good to <em className="accent">know</em>
             </h1>
           </Reveal>
         </div>

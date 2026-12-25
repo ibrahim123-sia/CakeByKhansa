@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { HiArrowRight, HiOutlineHeart, HiOutlineSparkles, HiOutlineShieldCheck, HiOutlineHandRaised } from "react-icons/hi2";
-import { Reveal, SectionHeading, Sprinkles, Img } from "../components/ui";
+import { Reveal, SectionHeading, Img } from "../components/ui";
 import { useSeo } from "../hooks";
 
 const VALUES = [
@@ -15,13 +15,12 @@ export default function About() {
   return (
     <>
       <section className="grain relative overflow-hidden bg-gradient-to-b from-blush-100 to-cream py-16 lg:py-24">
-        <Sprinkles />
         <div className="container-page relative grid items-center gap-12 lg:grid-cols-2">
           <div>
             <Reveal>
               <p className="eyebrow">Our story</p>
               <h1 className="mt-3 text-display-lg">
-                A little kitchen with <span className="script block">a lot of love</span>
+                A little kitchen with <em className="accent">a lot of love</em>
               </h1>
             </Reveal>
             <Reveal delay={0.1}>
@@ -63,7 +62,7 @@ export default function About() {
         <div className="grid items-center gap-12 rounded-[36px] bg-cocoa-800 p-8 text-cream sm:p-14 lg:grid-cols-2">
           <Reveal>
             <h2 className="text-display-md text-cream">
-              From the first sketch <span className="script block text-blush-200">to the last sprinkle</span>
+              From the first sketch <em className="accent text-blush-200">to the last sprinkle</em>
             </h2>
             <ol className="mt-8 space-y-5 text-sm text-cream/75">
               {["You share your idea, a reference photo or just a feeling.", "We confirm size, flavour, design and price, and your date is locked with an advance.", "We bake the day before, decorate by hand, and send you a photo.", "Your cake arrives boxed and ribboned, ready for its moment."].map((t, i) => (

@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { HiCheck, HiOutlineClipboard, HiOutlinePhoto, HiOutlineCalendarDays, HiOutlineMapPin, HiOutlineCreditCard, HiOutlineClock } from "react-icons/hi2";
 import { FaWhatsapp } from "react-icons/fa6";
-import { EmptyState, Field, Img, Modal, PageLoader, Spinner, Sprinkles, CakeMark } from "../components/ui";
+import { EmptyState, Field, Img, Modal, PageLoader, Spinner, CakeMark } from "../components/ui";
 import api, { assetUrl, errorMessage, getGuestId, uploadImage } from "../lib/api";
 import { cls, longDate, rs, ORDER_STEPS, PAYMENT_LABELS, PAYMENT_STATUS_LABELS, formatPhone } from "../lib/format";
 import { orderMessage, waLink } from "../lib/whatsapp";
@@ -220,7 +220,6 @@ export default function OrderPage() {
   return (
     <div className="pb-20">
       <section className="grain relative overflow-hidden bg-gradient-to-b from-blush-100 to-cream pb-12 pt-12">
-        <Sprinkles />
         <div className="container-page relative text-center">
           {placed && (
             <motion.div initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 200, damping: 14 }} className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-cream shadow-lift">
@@ -228,7 +227,7 @@ export default function OrderPage() {
             </motion.div>
           )}
           <p className="eyebrow">{placed ? "Order placed" : "Your order"}</p>
-          <h1 className="mt-3 text-display-md">{placed ? <>Thank you, {order.customer.name.split(" ")[0]}! <span className="script mt-3 block">We're on it.</span></> : `Order ${order.orderNumber}`}</h1>
+          <h1 className="mt-3 text-display-md">{placed ? <>Thank you, {order.customer.name.split(" ")[0]}! <em className="accent">We're on it.</em></> : `Order ${order.orderNumber}`}</h1>
           <button onClick={copy} className="mt-4 inline-flex items-center gap-2 rounded-full bg-cream px-4 py-2 text-sm font-medium tabular-nums text-cocoa-800 shadow-soft">
             {order.orderNumber} <HiOutlineClipboard className="text-cocoa-400" />
           </button>

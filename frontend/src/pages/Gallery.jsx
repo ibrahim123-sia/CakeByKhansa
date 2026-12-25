@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { HiChevronLeft, HiChevronRight, HiXMark, HiArrowRight } from "react-icons/hi2";
-import { Img, Reveal, Sprinkles } from "../components/ui";
+import { Img, Reveal } from "../components/ui";
 import Reels from "../components/product/Reels";
 import gallery from "../data/gallery.json";
 import { cls } from "../lib/format";
@@ -49,12 +49,11 @@ export default function Gallery() {
   return (
     <>
       <section className="grain relative overflow-hidden bg-gradient-to-b from-blush-100 to-cream pb-10 pt-14">
-        <Sprinkles />
         <div className="container-page relative text-center">
           <Reveal>
             <p className="eyebrow">The gallery</p>
             <h1 className="mt-3 text-display-lg">
-              Every cake <span className="script">tells a story</span>
+              Every cake <em className="accent">tells a story</em>
             </h1>
             <p className="mx-auto mt-4 max-w-xl text-cocoa-500">Real cakes from real celebrations, all baked and decorated by hand in our Karachi kitchen. See one you love? Send it as a reference in the cake builder.</p>
           </Reveal>
@@ -86,7 +85,7 @@ export default function Gallery() {
           <div className="text-center">
             <p className="eyebrow">Reels</p>
             <h2 className="mt-3 text-display-md">
-              Fresh from the <span className="script">kitchen</span>
+              Fresh from the <em className="accent">kitchen</em>
             </h2>
           </div>
           <div className="mt-12">

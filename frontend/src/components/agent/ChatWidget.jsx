@@ -12,10 +12,8 @@ import { cls } from "../../lib/format";
 
 const SUGGESTIONS = [
   "Birthday cake for 20 people under Rs. 6,000",
-  "Unicorn cake kitna ka hoga 3 lb?",
-  "What can you deliver this Friday?",
-  "Brownie box for Eid gifts",
-  "Eggless options?",
+  "Unicorn cake kitna ka hoga?",
+  "What dates are open this week?",
   "Track my order",
 ];
 
@@ -85,7 +83,6 @@ export default function ChatWidget() {
   const { open, enabled, messages, streaming, toolLabel, sessionId, sessionLoaded } = useSelector((s) => s.agent);
   const user = useSelector((s) => s.auth.user);
   const [input, setInput] = useState("");
-  const [nudge, setNudge] = useState(false);
   const scroller = useRef(null);
   const field = useRef(null);
 
@@ -112,28 +109,6 @@ export default function ChatWidget() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open, dispatch]);
 
-  // A one-time hello bubble after a little while on the site.
-  useEffect(() => {
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem("cbk_nudge") === "1";
-    } catch {
-      /* ignore */
-    }
-    if (seen) return undefined;
-    const t = setTimeout(() => setNudge(true), 9000);
-    return () => clearTimeout(t);
-  }, []);
-
-  const dismissNudge = () => {
-    setNudge(false);
-    try {
-      sessionStorage.setItem("cbk_nudge", "1");
-    } catch {
-      /* ignore */
-    }
-  };
-
   const send = (text) => {
     const msg = text.trim();
     if (!msg || streaming) return;
@@ -145,39 +120,10 @@ export default function ChatWidget() {
 
   return (
     <>
-      <div className="fixed bottom-4 right-4 z-[65] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
-        <AnimatePresence>
-          {nudge && !open && (
-            <motion.div initial={{ opacity: 0, y: 10, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10 }} className="relative max-w-[240px] rounded-2xl rounded-br-md bg-cream p-4 pr-8 text-sm text-cocoa-700 shadow-lift">
-              <button onClick={dismissNudge} className="absolute right-2 top-2 p-1 text-cocoa-400" aria-label="Dismiss">
-                <HiXMark className="h-3.5 w-3.5" />
-              </button>
-              <p>
-                Assalam o Alaikum! I'm <strong className="font-medium">Cherry</strong> 🍒 Need help choosing a cake or a date?
-              </p>
-              <button
-                onClick={() => {
-                  dismissNudge();
-                  dispatch(toggleAgent());
-                }}
-                className="mt-2 text-xs font-medium text-rose-600"
-              >
-                Chat with me →
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-        {!open && config && (
-          <a href={`https://wa.me/${config.brand.whatsapp}`} target="_blank" rel="noreferrer" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-xl text-white shadow-lift transition hover:scale-105" aria-label="Chat on WhatsApp">
-            <FaWhatsapp />
-          </a>
-        )}
+      <div className="fixed bottom-4 right-4 z-[65] sm:bottom-6 sm:right-6">
         <button
-          onClick={() => {
-            dismissNudge();
-            dispatch(toggleAgent());
-          }}
-          className={cls("group flex items-center gap-2 rounded-full bg-cocoa-800 py-2 pl-2 text-cream shadow-lift transition hover:bg-cocoa-900", open ? "pr-2" : "pr-5")}
+          onClick={() => dispatch(toggleAgent())}
+          className={cls("group flex items-center gap-2 rounded-full bg-cocoa-800 p-1.5 text-cream shadow-lift transition hover:bg-cocoa-900", !open && "sm:pr-5")}
           aria-label={open ? "Close Cherry" : "Chat with Cherry, our cake assistant"}
           aria-expanded={open}
         >
@@ -188,7 +134,7 @@ export default function ChatWidget() {
           ) : (
             <>
               <CherryAvatar className="h-10 w-10" />
-              <span className="text-sm">Ask Cherry</span>
+              <span className="hidden text-sm sm:inline">Ask Cherry</span>
             </>
           )}
         </button>
@@ -214,6 +160,11 @@ export default function ChatWidget() {
                   {enabled ? "Cake assistant · English, اردو, Roman Urdu" : "Offline right now"}
                 </p>
               </div>
+              {config && (
+                <a href={`https://wa.me/${config.brand.whatsapp}`} target="_blank" rel="noreferrer" className="rounded-full p-2 text-[#1f9d55] hover:bg-blush-200/60" aria-label="Chat with Khansa on WhatsApp" title="WhatsApp Khansa">
+                  <FaWhatsapp className="h-4 w-4" />
+                </a>
+              )}
               {messages.length > 0 && (
                 <button onClick={() => dispatch(resetAgentChat())} className="rounded-full p-2 text-cocoa-500 hover:bg-blush-200/60" aria-label="Start a new chat" title="New chat">
                   <HiArrowPath className="h-4 w-4" />

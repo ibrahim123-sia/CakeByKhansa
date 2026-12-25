@@ -82,7 +82,7 @@ export function SectionHeading({ eyebrow, title, script, children, align = "cent
       )}
       <Reveal delay={0.05}>
         <h2 className="mt-3 text-display-md">
-          {title} {script && <span className="script block text-[1.2em] leading-[1.1]">{script}</span>}
+          {title} {script && <em className="accent">{script}</em>}
         </h2>
       </Reveal>
       {children && (
@@ -216,26 +216,6 @@ export function Field({ label, hint, error, children, className = "" }) {
       {children}
       {error ? <span className="mt-1 block text-xs text-rose-600">{error}</span> : hint ? <span className="mt-1 block text-xs text-cocoa-400">{hint}</span> : null}
     </label>
-  );
-}
-
-// Floating sprinkles like the dots on Khansa's cover photo.
-export function Sprinkles({ className = "" }) {
-  const dots = [
-    [8, 18, "bg-gold-400", 6],
-    [22, 70, "bg-blush-300", 8],
-    [40, 12, "bg-rose-300", 5],
-    [64, 82, "bg-gold-300", 7],
-    [78, 24, "bg-blush-300", 6],
-    [90, 60, "bg-gold-400", 5],
-    [52, 46, "bg-rose-300/70", 4],
-  ];
-  return (
-    <div aria-hidden="true" className={cls("pointer-events-none absolute inset-0 overflow-hidden", className)}>
-      {dots.map(([x, y, c, s], i) => (
-        <span key={i} className={cls("absolute rounded-full motion-safe:animate-floaty", c)} style={{ left: `${x}%`, top: `${y}%`, width: s, height: s, animationDelay: `${i * 0.7}s` }} />
-      ))}
-    </div>
   );
 }
 

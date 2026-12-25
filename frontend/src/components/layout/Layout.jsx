@@ -20,8 +20,8 @@ function AnnouncementBar() {
   const a = config?.announcement;
   if (!a?.enabled || !a.text || hidden) return null;
   return (
-    <div className="relative bg-cocoa-800 px-10 py-2 text-center text-[11.5px] tracking-wide text-cream/85">
-      <span className="mr-2 text-gold-300">✦</span>
+    <div className="relative bg-cocoa-800 px-8 py-2 text-center text-[11px] tracking-wide text-cream/85 sm:text-[11.5px]">
+      <span className="mr-2 hidden text-gold-300 sm:inline">✦</span>
       {a.text}
       <button
         onClick={() => {
@@ -32,7 +32,7 @@ function AnnouncementBar() {
             /* ignore */
           }
         }}
-        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-cream/60 hover:text-cream"
+        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-cream/60 hover:text-cream"
         aria-label="Dismiss announcement"
       >
         <HiXMark className="h-3.5 w-3.5" />

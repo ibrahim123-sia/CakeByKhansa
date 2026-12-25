@@ -1,5 +1,5 @@
 import { HiOutlineClock, HiOutlineAcademicCap } from "react-icons/hi2";
-import { Img, PageLoader, Reveal, SectionHeading, Sprinkles } from "../components/ui";
+import { Img, PageLoader, Reveal, SectionHeading } from "../components/ui";
 import EnquiryForm from "../components/ui/EnquiryForm";
 import { rs } from "../lib/format";
 import { useConfig, useSeo } from "../hooks";
@@ -15,12 +15,11 @@ export default function Classes() {
   return (
     <>
       <section className="grain relative overflow-hidden bg-gradient-to-b from-blush-100 to-cream py-16 lg:py-20">
-        <Sprinkles />
         <div className="container-page relative grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
           <Reveal>
             <p className="eyebrow">Baking classes</p>
             <h1 className="mt-3 text-display-lg">
-              Bake it yourself, <span className="script block">beautifully</span>
+              Bake it yourself, <em className="accent">beautifully</em>
             </h1>
             <p className="mt-5 max-w-lg text-[16px] text-cocoa-500">{classes.intro}</p>
             <p className="mt-3 max-w-lg text-sm text-cocoa-400">Small groups of 4–6, all ingredients and tools included, and you take home everything you bake.</p>

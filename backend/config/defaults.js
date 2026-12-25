@@ -22,7 +22,7 @@ module.exports = {
 
   announcement: {
     enabled: true,
-    text: "Now taking pre-orders for birthdays, nikkah & Eid boxes — book 24 hours ahead, theme cakes 3 days ahead.",
+    text: "Order 24 hours ahead · theme cakes 3 days ahead",
   },
 
   // Baking capacity and lead times.

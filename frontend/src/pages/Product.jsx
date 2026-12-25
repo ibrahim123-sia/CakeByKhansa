@@ -68,16 +68,19 @@ function Reviews({ product }) {
   };
 
   return (
-    <section className="container-page py-20" id="reviews">
-      <div className="flex flex-col justify-between gap-6 border-t border-cocoa-800/10 pt-16 md:flex-row md:items-end">
+    <section className={cls("container-page", product.numReviews ? "py-16" : "py-8")} id="reviews">
+      <div className={cls("flex flex-col justify-between gap-4 border-t border-cocoa-800/10 md:flex-row md:items-end", product.numReviews ? "pt-14" : "pt-8")}>
         <div>
-          <p className="eyebrow">Reviews</p>
-          <h2 className="mt-3 text-display-md">What families say</h2>
-          {product.numReviews > 0 && (
-            <p className="mt-3 flex items-center gap-2 text-sm text-cocoa-500">
-              <Stars value={product.rating} /> {product.rating} · {product.numReviews} review{product.numReviews > 1 ? "s" : ""}
-            </p>
-          )}
+          <h2 className={product.numReviews ? "text-display-md" : "text-2xl"}>{product.numReviews ? "What families say" : "Reviews"}</h2>
+          <p className="mt-2 flex items-center gap-2 text-sm text-cocoa-500">
+            {product.numReviews > 0 ? (
+              <>
+                <Stars value={product.rating} /> {product.rating} · {product.numReviews} review{product.numReviews > 1 ? "s" : ""}
+              </>
+            ) : (
+              "No reviews yet. Ordered this cake? Tell others how it was."
+            )}
+          </p>
         </div>
         <button onClick={() => setOpen((o) => !o)} className="btn-outline btn-sm self-start md:self-auto">
           {open ? "Close" : "Write a review"}
@@ -116,23 +119,24 @@ function Reviews({ product }) {
         )}
       </AnimatePresence>
 
-      <div className="mt-10 grid gap-5 md:grid-cols-2">
-        {data?.reviews.map((r) => (
-          <figure key={r._id} className="card p-6">
-            <div className="flex items-center justify-between">
-              <Stars value={r.rating} />
-              <span className="text-xs text-cocoa-400">{timeAgo(r.createdAt)}</span>
-            </div>
-            <blockquote className="mt-3 text-[15px] text-cocoa-600">{r.comment}</blockquote>
-            <figcaption className="mt-4 text-sm font-medium text-cocoa-800">
-              {r.name}
-              {r.verified && <span className="ml-2 text-xs font-normal text-gold-600">✓ Verified order</span>}
-              {r.occasion && <span className="ml-2 text-xs font-normal text-cocoa-400">· {r.occasion}</span>}
-            </figcaption>
-          </figure>
-        ))}
-        {data && data.reviews.length === 0 && <p className="text-sm text-cocoa-400">No reviews yet. Be the first to share how your cake turned out!</p>}
-      </div>
+      {data?.reviews.length > 0 && (
+        <div className="mt-10 grid gap-5 md:grid-cols-2">
+          {data.reviews.map((r) => (
+            <figure key={r._id} className="card p-6">
+              <div className="flex items-center justify-between">
+                <Stars value={r.rating} />
+                <span className="text-xs text-cocoa-400">{timeAgo(r.createdAt)}</span>
+              </div>
+              <blockquote className="mt-3 text-[15px] text-cocoa-600">{r.comment}</blockquote>
+              <figcaption className="mt-4 text-sm font-medium text-cocoa-800">
+                {r.name}
+                {r.verified && <span className="ml-2 text-xs font-normal text-gold-600">✓ Verified order</span>}
+                {r.occasion && <span className="ml-2 text-xs font-normal text-cocoa-400">· {r.occasion}</span>}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
@@ -149,6 +153,7 @@ export default function Product() {
   const [choice, setChoice] = useState({ variantLabel: "", flavourId: "", eggless: false, message: "", notes: "", photoUrl: "", quantity: 1, addons: [] });
   const [uploading, setUploading] = useState(false);
   const [attempted, setAttempted] = useState(false);
+  const [extrasOpen, setExtrasOpen] = useState(false);
 
   useSeo({ title: product?.name, description: product?.tagline, image: product?.images?.[0]?.url });
 
@@ -366,25 +371,43 @@ export default function Product() {
               </div>
             )}
 
-            {addonGroups.length > 0 && (
-              <fieldset>
-                <legend className="field-label">Add a little extra</legend>
-                <div className="flex flex-wrap gap-2">
-                  {addonGroups.flatMap(([, list]) => list).map((a) => {
-                    const on = choice.addons.includes(a.id);
-                    return (
-                      <button key={a.id} onClick={() => set({ addons: on ? choice.addons.filter((x) => x !== a.id) : [...choice.addons, a.id] })} className={cls("chip", on && "chip-active")} aria-pressed={on}>
-                        {on ? <HiCheck /> : <HiPlus className="h-3 w-3" />} {a.name} <span className={on ? "text-cream/60" : "text-cocoa-400"}>{rs(a.price)}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            )}
-
-            <Field label="Notes for Khansa (optional)">
-              <textarea rows={2} maxLength={300} value={choice.notes} onChange={(e) => set({ notes: e.target.value })} className="input" placeholder="Colours, name spelling, allergies…" />
-            </Field>
+            {/* Extras and notes stay folded away so the choice that matters (size,
+                flavour, message) isn't buried under a wall of chips. */}
+            <div className="rounded-2xl border border-cocoa-800/10 bg-white/60">
+              <button type="button" onClick={() => setExtrasOpen((o) => !o)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left" aria-expanded={extrasOpen}>
+                <span>
+                  <span className="block text-sm font-medium text-cocoa-800">Extras & a note for Khansa</span>
+                  <span className="text-xs text-cocoa-400">{choice.addons.length || choice.notes ? [choice.addons.length && `${choice.addons.length} extra${choice.addons.length > 1 ? "s" : ""} added`, choice.notes && "note added"].filter(Boolean).join(" · ") : "Candles, toppers, flowers, gajra… (optional)"}</span>
+                </span>
+                <HiChevronDown className={cls("shrink-0 text-cocoa-500 transition-transform duration-300", extrasOpen && "rotate-180")} />
+              </button>
+              <AnimatePresence initial={false}>
+                {extrasOpen && (
+                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                    <div className="space-y-4 border-t border-cocoa-800/10 px-4 pb-4 pt-3">
+                      {addonGroups.map(([group, list]) => (
+                        <div key={group}>
+                          <p className="mb-1.5 text-[10px] uppercase tracking-[.18em] text-cocoa-400">{group}</p>
+                          <div className="flex flex-wrap gap-2">
+                            {list.map((a) => {
+                              const on = choice.addons.includes(a.id);
+                              return (
+                                <button key={a.id} onClick={() => set({ addons: on ? choice.addons.filter((x) => x !== a.id) : [...choice.addons, a.id] })} className={cls("chip", on && "chip-active")} aria-pressed={on}>
+                                  {on ? <HiCheck /> : <HiPlus className="h-3 w-3" />} {a.name} <span className={on ? "text-cream/60" : "text-cocoa-400"}>{rs(a.price)}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                      <Field label="Note for Khansa">
+                        <textarea rows={2} maxLength={300} value={choice.notes} onChange={(e) => set({ notes: e.target.value })} className="input" placeholder="Colours, name spelling, allergies…" />
+                      </Field>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
             {/* Total + add */}
             <div className="sticky bottom-3 z-20 rounded-[28px] border border-cocoa-800/[.06] bg-cream/95 p-4 shadow-lift backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">

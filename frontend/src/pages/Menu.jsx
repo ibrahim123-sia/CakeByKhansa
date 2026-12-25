@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { HiMagnifyingGlass, HiXMark, HiArrowRight, HiAdjustmentsHorizontal } from "react-icons/hi2";
 import ProductCard, { ProductSkeleton } from "../components/product/ProductCard";
-import { EmptyState, Reveal, Sprinkles, Spinner } from "../components/ui";
+import { EmptyState, Reveal, Spinner } from "../components/ui";
 import api from "../lib/api";
 import { CATEGORY_LABELS, cls } from "../lib/format";
 import { useConfig, useDebounced, useSeo } from "../hooks";
@@ -83,13 +83,12 @@ export default function Menu() {
 
   return (
     <>
-      <section className="grain relative overflow-hidden bg-gradient-to-b from-blush-100 to-cream pb-10 pt-14">
-        <Sprinkles />
+      <section className="bg-gradient-to-b from-blush-100 to-cream pb-6 pt-10">
         <div className="container-page relative text-center">
           <Reveal>
-            <p className="eyebrow">{occasionLabel || "Cake By Khansa"}</p>
-            <h1 className="mt-3 text-display-lg">{title}</h1>
-            <p className="mx-auto mt-4 max-w-xl text-cocoa-500">{intro}</p>
+            {occasionLabel && <p className="eyebrow mb-3">{occasionLabel}</p>}
+            <h1 className="text-display-lg">{title}</h1>
+            <p className="mx-auto mt-3 max-w-xl text-sm text-cocoa-500 sm:text-[15px]">{intro}</p>
           </Reveal>
         </div>
       </section>

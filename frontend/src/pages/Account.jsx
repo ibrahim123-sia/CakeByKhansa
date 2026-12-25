@@ -191,7 +191,7 @@ export default function Account() {
     <div className="container-page pb-20 pt-12">
       <p className="eyebrow">My account</p>
       <h1 className="mt-2 text-display-md">
-        Hello, <span className="script">{user.name.split(" ")[0]}</span>
+        Hello, <em className="accent">{user.name.split(" ")[0]}</em>
       </h1>
       <div className="mt-10 grid gap-10 lg:grid-cols-[220px_1fr]">
         <nav className="scrollbar-none flex gap-1 overflow-x-auto lg:flex-col" aria-label="Account">

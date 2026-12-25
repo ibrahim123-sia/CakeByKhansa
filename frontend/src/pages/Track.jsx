@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { HiArrowRight } from "react-icons/hi2";
-import { Field, Spinner, Sprinkles, Reveal } from "../components/ui";
+import { Field, Spinner, Reveal } from "../components/ui";
 import api, { errorMessage, getGuestId } from "../lib/api";
 import { longDate, rs } from "../lib/format";
 import { useSeo } from "../hooks";
@@ -35,12 +35,11 @@ export default function Track() {
 
   return (
     <section className="grain relative overflow-hidden bg-gradient-to-b from-blush-100 to-cream py-16">
-      <Sprinkles />
       <div className="container-page relative grid gap-12 lg:grid-cols-2">
         <Reveal>
           <p className="eyebrow">Track your order</p>
           <h1 className="mt-3 text-display-lg">
-            Where's my <span className="script">cake?</span>
+            Where's my <em className="accent">cake?</em>
           </h1>
           <p className="mt-4 max-w-md text-cocoa-500">Enter the order number from your confirmation (it looks like CBK-7KQ2MX) and the phone number you ordered with.</p>
           <form onSubmit={submit} className="card mt-8 max-w-md space-y-4 p-6">

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { HiHeart, HiOutlineHeart, HiArrowUpRight } from "react-icons/hi2";
 import { Img, Stars } from "../ui";
 import { toggleWishlist } from "../../store/slices";
-import { CATEGORY_LABELS, cls, rs } from "../../lib/format";
+import { cls, rs } from "../../lib/format";
 
 export default function ProductCard({ product, index = 0, priority = false }) {
   const dispatch = useDispatch();
@@ -32,31 +32,23 @@ export default function ProductCard({ product, index = 0, priority = false }) {
           <Img src={product.images?.[0]?.url} alt={product.name} priority={priority} className={cls("absolute inset-0 h-full w-full object-cover transition-[transform,opacity] duration-[1.2s] ease-out group-hover:scale-[1.06]", second && "group-hover:opacity-0")} />
           {second && <Img src={second} alt="" className="absolute inset-0 h-full w-full scale-[1.06] object-cover opacity-0 transition-[transform,opacity] duration-[1.2s] ease-out group-hover:scale-100 group-hover:!opacity-100" />}
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-cocoa-900/25 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-          <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-            {product.badges?.slice(0, 1).map((b) => (
-              <span key={b} className="badge bg-cream/90 text-cocoa-700 backdrop-blur">
-                {b}
-              </span>
-            ))}
-            {product.leadHours > 24 && <span className="badge bg-cocoa-800/80 text-cream backdrop-blur">{Math.ceil(product.leadHours / 24)} days notice</span>}
-          </div>
+          {product.badges?.[0] && <span className="badge absolute bottom-3 left-3 bg-cream/90 text-cocoa-700 backdrop-blur">{product.badges[0]}</span>}
           <span className="absolute bottom-4 right-4 flex h-11 w-11 translate-y-3 items-center justify-center rounded-full bg-cream text-cocoa-800 opacity-0 shadow-soft transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
             <HiArrowUpRight />
           </span>
         </div>
-        <div className="mt-4 flex flex-col gap-1 px-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
-          <div className="min-w-0">
-            <p className="text-[10px] font-medium uppercase tracking-[.2em] text-cocoa-400">{CATEGORY_LABELS[product.category]}</p>
-            <h3 className="mt-1 font-display text-[19px] leading-tight text-cocoa-800 transition-colors group-hover:text-rose-600 sm:text-[22px]">{product.name}</h3>
-            {product.numReviews > 0 && (
-              <div className="mt-1 flex items-center gap-1.5 text-xs text-cocoa-400">
+        <div className="mt-3 px-1">
+          <h3 className="font-display text-[19px] leading-tight text-cocoa-800 transition-colors group-hover:text-rose-600 sm:text-[21px]">{product.name}</h3>
+          <p className="mt-1 flex items-center gap-2 text-sm text-cocoa-500">
+            <span>
+              from <span className="font-medium tabular-nums text-cocoa-800">{rs(from)}</span>
+            </span>
+            {/* Stars only once there are enough reviews to mean something. */}
+            {product.numReviews >= 3 && (
+              <span className="flex items-center gap-1 text-xs text-cocoa-400">
                 <Stars value={product.rating} className="h-3 w-3" /> {product.numReviews}
-              </div>
+              </span>
             )}
-          </div>
-          <p className="shrink-0 text-sm text-cocoa-600 sm:pt-5">
-            <span className="text-[11px] text-cocoa-400">from </span>
-            <span className="font-medium tabular-nums text-cocoa-800">{rs(from)}</span>
           </p>
         </div>
       </Link>

@@ -47,6 +47,10 @@
   .script {
     @apply font-script font-normal text-rose-500;
   }
+  /* The everyday heading accent: a quiet italic. Script is kept for brand moments. */
+  .accent {
+    @apply font-display font-normal italic text-rose-500;
+  }
   .hairline {
     @apply h-px w-full bg-gradient-to-r from-transparent via-gold-400/60 to-transparent;
   }
@@ -112,10 +116,6 @@
     mix-blend-mode: multiply;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .2 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-  .dotted-ring {
-    background-image: radial-gradient(circle, theme("colors.gold.400") 1.2px, transparent 1.6px);
-    background-size: 14px 14px;
-  }
   .skeleton {
     @apply animate-shimmer rounded-2xl bg-[length:200%_100%];
     background-image: linear-gradient(90deg, theme("colors.blush.100") 0%, theme("colors.cream.100") 50%, theme("colors.blush.100") 100%);
@@ -129,16 +129,6 @@
   .prose-cake p + p {
     @apply mt-3;
   }
-}
-
-/* Marquee runs only when motion is welcome and the user hasn't paused it. */
-.marquee-track {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: marquee 38s linear infinite;
-  }
-}
-.marquee-paused .marquee-track {
-  animation-play-state: paused;
 }
 
 /* Native date input: match the rest of the form. */

@@ -9,7 +9,7 @@ export default function NotFound() {
       <CakeMark className="h-24 w-24 motion-safe:animate-floaty" />
       <p className="eyebrow mt-8">Error 404</p>
       <h1 className="mt-3 text-display-md">
-        This slice is <span className="script">missing</span>
+        This slice is <em className="accent">missing</em>
       </h1>
       <p className="mt-3 max-w-md text-cocoa-500">The page you were looking for has been eaten (or never existed). Let's get you back to the good stuff.</p>
       <div className="mt-8 flex gap-3">

@@ -7,7 +7,7 @@ import { HiArrowLeft, HiArrowRight, HiCheck, HiMinus, HiPlus, HiOutlinePhoto, Hi
 import { FaWhatsapp } from "react-icons/fa6";
 import CakePreview from "../components/builder/CakePreview";
 import MessageIdeas from "../components/product/MessageIdeas";
-import { Field, PageLoader, Spinner, Sprinkles } from "../components/ui";
+import { Field, PageLoader, Spinner } from "../components/ui";
 import api, { assetUrl, errorMessage, uploadImage } from "../lib/api";
 import { addToCart, openCart } from "../store/slices";
 import { cls, rs } from "../lib/format";
@@ -466,12 +466,11 @@ export default function CustomCake() {
   return (
     <>
       <section className="grain relative overflow-hidden bg-gradient-to-b from-blush-100 to-cream pb-6 pt-10">
-        <Sprinkles />
         <div className="container-page relative flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="eyebrow">The cake builder</p>
             <h1 className="mt-2 text-display-lg">
-              Design your <span className="script">cake</span>
+              Design your <em className="accent">cake</em>
             </h1>
           </div>
           <button onClick={reset} className="btn-ghost btn-sm">

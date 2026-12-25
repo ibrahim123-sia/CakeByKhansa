@@ -1,4 +1,4 @@
-import { PageLoader, Reveal, Sprinkles } from "../components/ui";
+import { PageLoader, Reveal } from "../components/ui";
 import { rs } from "../lib/format";
 import { useConfig, useSeo } from "../hooks";
 
@@ -21,7 +21,6 @@ export default function Policies() {
   return (
     <>
       <section className="grain relative overflow-hidden bg-gradient-to-b from-blush-100 to-cream pb-10 pt-16">
-        <Sprinkles />
         <div className="container-page relative text-center">
           <Reveal>
             <p className="eyebrow">The fine print, made sweet</p>

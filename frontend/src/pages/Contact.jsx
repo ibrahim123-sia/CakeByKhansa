@@ -1,6 +1,6 @@
 import { FaWhatsapp, FaInstagram } from "react-icons/fa6";
 import { HiOutlineMapPin, HiOutlineClock, HiOutlineEnvelope, HiOutlineBuildingOffice2 } from "react-icons/hi2";
-import { PageLoader, Reveal, Sprinkles } from "../components/ui";
+import { PageLoader, Reveal } from "../components/ui";
 import EnquiryForm from "../components/ui/EnquiryForm";
 import { useConfig, useSeo } from "../hooks";
 
@@ -13,12 +13,11 @@ export default function Contact() {
   return (
     <>
       <section className="grain relative overflow-hidden bg-gradient-to-b from-blush-100 to-cream pb-12 pt-16">
-        <Sprinkles />
         <div className="container-page relative text-center">
           <Reveal>
             <p className="eyebrow">Contact</p>
             <h1 className="mt-3 text-display-lg">
-              Let's talk <span className="script">cake</span>
+              Let's talk <em className="accent">cake</em>
             </h1>
             <p className="mx-auto mt-4 max-w-lg text-cocoa-500">The quickest way to reach us is WhatsApp. For events, corporate orders and bulk boxes, send us the details below.</p>
           </Reveal>
