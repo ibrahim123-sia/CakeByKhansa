@@ -46,7 +46,7 @@ function Hero() {
   }, []);
 
   return (
-    <section ref={ref} className="grain relative -mt-[var(--header-h)] overflow-hidden bg-gradient-to-b from-blush-100 via-blush-50 to-cream pt-[var(--header-h)]">
+    <section ref={ref} className="relative -mt-[var(--header-h)] overflow-hidden bg-cream pt-[var(--header-h)]">
       <div className="container-page relative grid items-center gap-10 pb-14 pt-8 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:pb-28 lg:pt-14">
         <div className="relative z-10">
           <Reveal>
@@ -85,10 +85,11 @@ function Hero() {
         </div>
 
         <div className="relative mx-auto w-full max-w-[340px] sm:max-w-[440px]">
-          <div className="absolute -right-10 top-10 -z-0 aspect-square w-[85%] rounded-full bg-blush-200/60 sm:-right-16" aria-hidden="true" />
+          {/* A thin gold arch offset behind the photo, like the ring on Khansa's logo. */}
+          <div className="absolute inset-0 translate-x-3 translate-y-3 rounded-arch border border-gold-400/80 sm:translate-x-5 sm:translate-y-5" aria-hidden="true" />
           <motion.div style={{ y: yBig }} className="relative">
             <Link to="/cakes/vintage-bow" aria-label="Vintage Bow Cake" className="block">
-              <motion.div initial={reduce ? false : { clipPath: "inset(100% 0 0 0 round 999px 999px 24px 24px)" }} animate={{ clipPath: "inset(0% 0 0 0 round 999px 999px 24px 24px)" }} transition={{ duration: 1.4, delay: 0.2, ease: [0.65, 0, 0.35, 1] }} className="overflow-hidden rounded-arch border-[8px] border-white shadow-lift">
+              <motion.div initial={reduce ? false : { clipPath: "inset(100% 0 0 0 round 999px 999px 24px 24px)" }} animate={{ clipPath: "inset(0% 0 0 0 round 999px 999px 24px 24px)" }} transition={{ duration: 1.4, delay: 0.2, ease: [0.65, 0, 0.35, 1] }} className="overflow-hidden rounded-arch shadow-[0_30px_60px_-30px_rgba(53,38,33,.35)]">
                 <img src="/images/hero/hero-cake.webp" width="900" height="1125" alt="Vintage bow cake with pink lambeth piping, red satin bows and a gold Happy Birthday topper" fetchpriority="high" className="aspect-[4/5] w-full object-cover" />
               </motion.div>
             </Link>
