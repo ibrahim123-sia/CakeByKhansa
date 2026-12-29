@@ -31,11 +31,11 @@ export default function About() {
             </Reveal>
           </div>
           <Reveal delay={0.15}>
-            <div className="relative mx-auto max-w-md">
+            <div className="relative mx-auto max-w-[320px] sm:max-w-md">
               <div className="overflow-hidden rounded-arch border-[10px] border-white shadow-lift">
                 <Img src="/images/cakes/unicorn-dream-theme.webp" alt="Unicorn theme cake" className="aspect-[4/5] w-full object-cover" priority />
               </div>
-              <div className="absolute -bottom-8 -left-8 w-40 overflow-hidden rounded-3xl border-[6px] border-white shadow-lift">
+              <div className="absolute -bottom-6 -left-2 w-32 overflow-hidden rounded-3xl border-[6px] border-white shadow-lift sm:-bottom-8 sm:-left-8 sm:w-40">
                 <Img src="/images/cakes/brownie-gift-box.webp" alt="" className="aspect-square w-full object-cover" />
               </div>
             </div>

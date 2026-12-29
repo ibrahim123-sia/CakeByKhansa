@@ -62,9 +62,9 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative mt-24 bg-cocoa-800 text-cream/75">
+    <footer className="relative mt-16 bg-cocoa-800 text-cream/75 sm:mt-24">
       <Scallop color="#352621" flip className="absolute -top-5 left-0" />
-      <div className="container-page grid gap-12 pb-10 pt-16 lg:grid-cols-12">
+      <div className="container-page grid gap-10 pb-10 pt-14 sm:gap-12 sm:pt-16 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <Logo light />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-cream/60">
@@ -87,11 +87,11 @@ export default function Footer() {
           {COLUMNS.map((col) => (
             <div key={col.title}>
               <h3 className="font-sans text-xs font-medium uppercase tracking-[.2em] text-gold-300">{col.title}</h3>
-              <ul className="mt-4 space-y-2.5 text-sm">
+              <ul className="mt-3 space-y-0.5 text-sm">
                 {col.links.map(([to, label]) => (
                   <li key={label}>
-                    <Link to={to} className="link-underline text-cream/70 hover:text-cream">
-                      {label}
+                    <Link to={to} className="inline-block py-1.5 text-cream/70 hover:text-cream">
+                      <span className="link-underline">{label}</span>
                     </Link>
                   </li>
                 ))}
@@ -110,7 +110,7 @@ export default function Footer() {
               <p className="flex gap-3">
                 <HiOutlineClock className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" /> {brand.hours}
               </p>
-              <a href={`mailto:${brand.email}`} className="flex gap-3 hover:text-cream">
+              <a href={`mailto:${brand.email}`} className="flex min-w-0 gap-3 break-all hover:text-cream">
                 <HiOutlineEnvelope className="mt-0.5 h-4 w-4 shrink-0 text-gold-300" /> {brand.email}
               </a>
               <div className="flex gap-2 pt-2">
@@ -130,7 +130,7 @@ export default function Footer() {
       </div>
       <div className="container-page">
         <div className="hairline opacity-30" />
-        <div className="flex flex-col items-center justify-between gap-3 py-6 text-xs text-cream/45 sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-3 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-6 text-center text-xs text-cream/45 sm:flex-row sm:pb-6 sm:text-left">
           <p>© {new Date().getFullYear()} Cake By Khansa. Baked with love in Karachi.</p>
           <p>100% halal · No gelatin · No alcohol · Eggless on request</p>
         </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { AnimatePresence, motion } from "framer-motion";
@@ -6,7 +7,7 @@ import { HiOutlineShoppingBag, HiOutlineUser, HiBars3, HiXMark, HiArrowRight, Hi
 import { FaWhatsapp, FaInstagram } from "react-icons/fa6";
 import { Logo } from "../ui";
 import { openCart } from "../../store/slices";
-import { useConfig, useScrolled } from "../../hooks";
+import { useConfig, useScrolled, useScrollLock } from "../../hooks";
 import { cls } from "../../lib/format";
 
 const NAV = [
@@ -41,11 +42,13 @@ export default function Header() {
     setMega(false);
   }, [pathname]);
 
+  useScrollLock(mobile);
+
   useEffect(() => {
-    document.body.style.overflow = mobile ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
+    if (!mobile) return undefined;
+    const onKey = (e) => e.key === "Escape" && setMobile(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
   }, [mobile]);
 
   return (
@@ -134,37 +137,44 @@ export default function Header() {
         </div>
       </div>
 
-      <AnimatePresence>
-        {mobile && (
-          <motion.div className="fixed inset-0 z-[70] flex flex-col bg-cream lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
-            <div className="container-page flex h-[var(--header-h)] items-center justify-between">
-              <Logo compact />
-              <button onClick={() => setMobile(false)} className="rounded-full p-2.5 hover:bg-blush-100" aria-label="Close menu">
-                <HiXMark className="h-6 w-6" />
-              </button>
-            </div>
-            <nav className="container-page flex flex-1 flex-col justify-center gap-1 pb-10" aria-label="Mobile">
-              {[{ to: "/", label: "Home" }, NAV[0], { to: "/custom-cake", label: "Design your cake" }, ...NAV.slice(1), { to: "/track", label: "Track order" }, { to: user ? "/account" : "/login", label: user ? "My account" : "Sign in" }].map((item, i) => (
-                <motion.div key={item.to} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 * i, duration: 0.4 }}>
-                  <NavLink to={item.to} className={({ isActive }) => cls("block py-2 font-display text-4xl", isActive ? "text-rose-500" : "text-cocoa-800")}>
-                    {item.label}
-                  </NavLink>
-                </motion.div>
-              ))}
-              {config && (
-                <div className="mt-8 flex gap-3">
-                  <a href={`https://wa.me/${config.brand.whatsapp}`} target="_blank" rel="noreferrer" className="btn-outline btn-sm">
-                    <FaWhatsapp /> WhatsApp
-                  </a>
-                  <a href={`https://instagram.com/${config.brand.instagram}`} target="_blank" rel="noreferrer" className="btn-outline btn-sm">
-                    <FaInstagram /> Instagram
-                  </a>
+      {/* Portalled: the header's backdrop blur would otherwise become the
+          containing block of this fixed overlay and clip it to the header. */}
+      {createPortal(
+        <AnimatePresence>
+          {mobile && (
+            <motion.div className="fixed inset-0 z-[80] flex flex-col bg-cream pb-[env(safe-area-inset-bottom)] lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+              <div className="container-page flex h-[var(--header-h)] shrink-0 items-center justify-between">
+                <Logo compact />
+                <button onClick={() => setMobile(false)} className="rounded-full p-2.5 hover:bg-blush-100" aria-label="Close menu">
+                  <HiXMark className="h-6 w-6" />
+                </button>
+              </div>
+              <nav className="container-page flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain py-6" aria-label="Mobile">
+                <div className="my-auto">
+                  {[{ to: "/", label: "Home" }, NAV[0], { to: "/custom-cake", label: "Design your cake" }, ...NAV.slice(1), { to: "/track", label: "Track order" }, { to: user ? "/account" : "/login", label: user ? "My account" : "Sign in" }].map((item, i) => (
+                    <motion.div key={item.to} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 * i, duration: 0.4 }}>
+                      <NavLink to={item.to} onClick={() => setMobile(false)} className={({ isActive }) => cls("block py-1.5 font-display text-[2rem] leading-tight sm:text-4xl", isActive ? "text-rose-500" : "text-cocoa-800")}>
+                        {item.label}
+                      </NavLink>
+                    </motion.div>
+                  ))}
+                  {config && (
+                    <div className="mt-8 flex gap-3">
+                      <a href={`https://wa.me/${config.brand.whatsapp}`} target="_blank" rel="noreferrer" className="btn-outline btn-sm">
+                        <FaWhatsapp /> WhatsApp
+                      </a>
+                      <a href={`https://instagram.com/${config.brand.instagram}`} target="_blank" rel="noreferrer" className="btn-outline btn-sm">
+                        <FaInstagram /> Instagram
+                      </a>
+                    </div>
+                  )}
                 </div>
-              )}
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              </nav>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </header>
   );
 }

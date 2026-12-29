@@ -13,7 +13,7 @@ import { useConfig, useDebounced, useSeo } from "../hooks";
 
 function Section({ n, title, children, aside }) {
   return (
-    <section className="card p-6 sm:p-8">
+    <section className="card p-5 sm:p-8">
       <div className="mb-6 flex items-center justify-between gap-4">
         <h2 className="flex items-center gap-3 text-2xl sm:text-3xl">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blush-100 font-sans text-xs font-medium text-rose-600">{n}</span>
@@ -147,7 +147,7 @@ export default function Checkout() {
   const dueNow = quote?.advanceDue || 0;
 
   return (
-    <div className="container-page pb-24 pt-10">
+    <div className="container-page pb-16 pt-8 sm:pb-24 sm:pt-10">
       <h1 className="text-display-md">Checkout</h1>
       <p className="mt-2 text-sm text-cocoa-500">
         {user ? `Signed in as ${user.email}.` : (
@@ -188,9 +188,9 @@ export default function Checkout() {
                 ["delivery", "Delivery", HiOutlineTruck, `Across ${config.brand.city}`],
                 ...(config.delivery.pickup?.enabled ? [["pickup", "Pickup", HiOutlineHomeModern, `Free · ${config.brand.area}`]] : []),
               ].map(([id, label, Icon, note]) => (
-                <button key={id} type="button" onClick={() => set({ method: id })} className={cls("flex items-center gap-3 rounded-2xl border p-4 text-left transition", form.method === id ? "border-cocoa-800 bg-white ring-1 ring-cocoa-800" : "border-cocoa-800/10 bg-white/60 hover:border-cocoa-800/40")} aria-pressed={form.method === id}>
-                  <Icon className="h-6 w-6 text-rose-500" />
-                  <span>
+                <button key={id} type="button" onClick={() => set({ method: id })} className={cls("flex min-w-0 flex-col items-start gap-2 rounded-2xl border p-4 text-left transition min-[420px]:flex-row min-[420px]:items-center min-[420px]:gap-3", form.method === id ? "border-cocoa-800 bg-white ring-1 ring-cocoa-800" : "border-cocoa-800/10 bg-white/60 hover:border-cocoa-800/40")} aria-pressed={form.method === id}>
+                  <Icon className="h-6 w-6 shrink-0 text-rose-500" />
+                  <span className="min-w-0">
                     <span className="block text-sm font-medium text-cocoa-800">{label}</span>
                     <span className="text-xs text-cocoa-400">{note}</span>
                   </span>
@@ -327,7 +327,7 @@ export default function Checkout() {
             )}
           </Section>
 
-          <section className="card p-6 sm:p-8">
+          <section className="card p-5 sm:p-8">
             <Field label="Note for Khansa (optional)">
               <textarea rows={2} maxLength={500} className="input" value={form.note} onChange={(e) => set({ note: e.target.value })} placeholder="Anything we should know?" />
             </Field>

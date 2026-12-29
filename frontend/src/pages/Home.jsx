@@ -49,7 +49,7 @@ function Hero() {
     <section className="relative -mt-[var(--header-h)] overflow-hidden bg-cream">
       {/* Photo: full-bleed behind the copy on large screens, a portrait crop on top on phones. */}
       <motion.picture
-        className="relative block h-[62vh] max-h-[560px] min-h-[380px] lg:absolute lg:inset-0 lg:h-auto lg:max-h-none"
+        className="relative block h-[62vh] max-h-[560px] supports-[height:1svh]:h-[62svh] min-h-[380px] lg:absolute lg:inset-0 lg:h-auto lg:max-h-none"
         initial={reduce ? false : { opacity: 0, scale: 1.04 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.6, ease }}
@@ -65,10 +65,10 @@ function Hero() {
         />
       </motion.picture>
       {/* Cream wash so the copy reads over the photo. */}
-      <div className="pointer-events-none absolute inset-x-0 top-[calc(min(62vh,560px)-7rem)] h-28 bg-gradient-to-t from-cream via-cream/70 to-transparent lg:hidden" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-x-0 top-[calc(max(380px,min(62vh,560px))-7rem)] supports-[height:1svh]:top-[calc(max(380px,min(62svh,560px))-7rem)] h-28 bg-gradient-to-t from-cream via-cream/70 to-transparent lg:hidden" aria-hidden="true" />
       <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-cream via-cream/85 to-transparent lg:block lg:via-[38%] lg:to-[62%]" aria-hidden="true" />
 
-      <div className="container-page relative -mt-6 pb-16 lg:mt-0 lg:flex lg:min-h-[min(88vh,780px)] lg:items-center lg:pb-24 lg:pt-[calc(var(--header-h)+24px)]">
+      <div className="container-page relative -mt-6 pb-12 sm:pb-16 lg:mt-0 lg:flex lg:min-h-[min(88vh,780px)] lg:items-center lg:pb-24 lg:pt-[calc(var(--header-h)+24px)]">
         <div className="max-w-xl lg:max-w-[640px]">
           <motion.p {...rise(0.2)} className="eyebrow flex items-center gap-3">
             <span className="h-px w-8 bg-rose-400" /> Home bakery · Karachi
@@ -80,23 +80,23 @@ function Hero() {
           <motion.p {...rise(0.45)} className="mt-6 max-w-md text-[16px] leading-relaxed text-cocoa-600">
             Custom theme cakes, bento cakes, cupcakes and the fudgiest brownies, hand-made by Khansa for birthdays, nikkahs, Eid and every milestone in between.
           </motion.p>
-          <motion.div {...rise(0.55)} className="mt-8 flex flex-wrap items-center gap-3">
-            <Link to="/custom-cake" className="btn-primary group px-7 py-4">
+          <motion.div {...rise(0.55)} className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <Link to="/custom-cake" className="btn-primary group w-full px-7 py-4 sm:w-auto">
               Design your cake <HiArrowRight className="transition-transform group-hover:translate-x-1" />
             </Link>
-            <Link to="/menu" className="btn-outline bg-cream/60 px-7 py-4 backdrop-blur">
+            <Link to="/menu" className="btn-outline w-full bg-cream/60 px-7 py-4 backdrop-blur sm:w-auto">
               Browse the menu
             </Link>
           </motion.div>
           <motion.div {...rise(0.7)} className="mt-10">
             <p className="text-[11px] font-medium uppercase tracking-[.2em] text-cocoa-500">Recently baked by Khansa</p>
-            <div className="mt-3 flex items-center gap-3">
+            <div className="mt-3 flex items-center gap-2.5 sm:gap-3">
               {RECENT.map((c) => (
-                <Link key={c.slug} to={`/cakes/${c.slug}`} title={c.name} className="group relative h-14 w-14 overflow-hidden rounded-2xl border-2 border-white shadow-soft sm:h-16 sm:w-16">
+                <Link key={c.slug} to={`/cakes/${c.slug}`} title={c.name} className="group relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl border-2 border-white shadow-soft min-[360px]:h-14 min-[360px]:w-14 sm:h-16 sm:w-16">
                   <img src={`/images/hero/thumbs/${c.slug}.webp`} alt={c.name} width="176" height="176" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
                 </Link>
               ))}
-              <Link to="/gallery" className="ml-1 inline-flex items-center gap-1 text-sm font-medium text-cocoa-700 hover:text-rose-600">
+              <Link to="/gallery" className="ml-1 inline-flex shrink-0 items-center gap-1 text-sm font-medium text-cocoa-700 hover:text-rose-600">
                 Gallery <HiArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -117,8 +117,8 @@ function Featured() {
     api.get("/products", { params: { sort: "featured", limit: 8 } }).then(({ data }) => setProducts(data.products)).catch(() => setProducts([]));
   }, []);
   return (
-    <section className="container-page py-20 lg:py-28">
-      <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+    <section className="container-page py-16 sm:py-20 lg:py-28">
+      <div className="flex flex-col items-start justify-between gap-5 md:flex-row md:items-end">
         <SectionHeading align="left" eyebrow="The signature collection" title="Cakes our families" script="keep coming back for" />
         <Reveal>
           <Link to="/menu" className="link-underline inline-flex items-center gap-2 text-sm font-medium text-cocoa-800">
@@ -126,10 +126,10 @@ function Featured() {
           </Link>
         </Reveal>
       </div>
-      <div className="mt-14 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
+      <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:mt-14 sm:gap-x-6 md:grid-cols-4">
         {products
           ? products.map((p, i) => (
-              <div key={p._id} className={i >= 4 ? "hidden lg:block" : undefined}>
+              <div key={p._id} className={i >= 4 ? "hidden md:block" : undefined}>
                 <ProductCard product={p} index={i} />
               </div>
             ))
@@ -148,10 +148,10 @@ function DesignTeaser() {
     return () => clearInterval(t);
   }, [reduce]);
   return (
-    <section className="relative overflow-hidden bg-cocoa-800 py-24 text-cream lg:py-32">
+    <section className="relative overflow-hidden bg-cocoa-800 py-20 text-cream sm:py-24 lg:py-32">
       <Scallop color="#FBF6F0" className="absolute left-0 top-0" />
       <div className="pointer-events-none absolute -left-32 top-1/3 h-96 w-96 rounded-full bg-rose-500/20 blur-3xl" />
-      <div className="container-page relative grid items-center gap-14 lg:grid-cols-2">
+      <div className="container-page relative grid items-center gap-10 sm:gap-14 lg:grid-cols-2">
         <Reveal className="order-2 lg:order-1">
           <div className="relative mx-auto max-w-[460px]">
             <div className="absolute inset-8 rounded-full border border-dashed border-gold-400/30" />
@@ -191,7 +191,7 @@ function DesignTeaser() {
             </ul>
           </Reveal>
           <Reveal delay={0.2}>
-            <Link to="/custom-cake" className="btn mt-10 bg-cream px-7 py-4 text-cocoa-900 hover:bg-gold-300">
+            <Link to="/custom-cake" className="btn mt-8 bg-cream px-7 py-4 text-cocoa-900 hover:bg-gold-300 sm:mt-10">
               Start designing <HiArrowRight />
             </Link>
           </Reveal>
@@ -204,18 +204,18 @@ function DesignTeaser() {
 
 function Occasions() {
   return (
-    <section className="container-page py-20 lg:py-28">
+    <section className="container-page py-16 sm:py-20 lg:py-28">
       <SectionHeading eyebrow="Shop by occasion" title="Something sweet for" script="every chapter">
         Pakistani celebrations are big, loud and full of love. Our cakes are made to match.
       </SectionHeading>
-      <div className="mt-14 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+      <div className="mt-10 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-5 lg:grid-cols-3">
         {OCCASIONS.map((o, i) => (
           <Reveal key={o.id} delay={(i % 3) * 0.06}>
             <Link to={`/menu?occasion=${o.id}`} className="group relative block aspect-[4/5] overflow-hidden rounded-[28px] sm:aspect-[5/4]">
               <Img src={o.img} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-out group-hover:scale-110" />
               <div className="absolute inset-0 bg-gradient-to-t from-cocoa-900/75 via-cocoa-900/10 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
-                <h3 className="font-display text-2xl text-cream sm:text-3xl">{o.title}</h3>
+              <div className="absolute inset-x-0 bottom-0 p-4 min-[400px]:p-5 sm:p-7">
+                <h3 className="font-display text-[1.35rem] leading-tight text-cream min-[400px]:text-2xl sm:text-3xl">{o.title}</h3>
                 <p className="mt-1 hidden text-sm text-cream/75 sm:block">{o.note}</p>
                 <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[.18em] text-gold-200 transition-all group-hover:gap-3">
                   Explore <HiArrowRight />
@@ -231,7 +231,7 @@ function Occasions() {
 
 function HowItWorks() {
   return (
-    <section className="bg-blush-50 py-24 lg:py-28">
+    <section className="bg-blush-50 py-16 sm:py-24 lg:py-28">
       <div className="container-page">
         <SectionHeading eyebrow="How ordering works" title="From your idea" script="to your table" />
         <ol className="relative mt-12 grid gap-6 md:mt-16 md:grid-cols-4 md:gap-6">
@@ -262,7 +262,7 @@ function Testimonials() {
   if (data && data.reviews.length === 0) return null;
   const reviews = (data?.reviews || []).slice(0, 3);
   return (
-    <section className="container-page py-20 lg:py-28">
+    <section className="container-page py-16 sm:py-20 lg:py-28">
       <SectionHeading eyebrow="Kind words" title="Made with love," script="shared with love">
         {data?.count > 0 && (
           <span className="inline-flex items-center gap-2">
@@ -270,12 +270,12 @@ function Testimonials() {
           </span>
         )}
       </SectionHeading>
-      <div className="mt-14 grid gap-5 md:grid-cols-3">
+      <div className="mt-10 grid gap-5 sm:mt-14 md:grid-cols-3">
         {reviews.map((r, i) => (
           <Reveal key={r._id} delay={i * 0.08}>
-            <figure className="card h-full p-7">
+            <figure className="card h-full p-6 sm:p-7">
               <Stars value={r.rating} />
-              <blockquote className="mt-4 font-display text-[21px] leading-snug text-cocoa-700">“{r.comment}”</blockquote>
+              <blockquote className="mt-4 font-display text-[19px] leading-snug text-cocoa-700 sm:text-[21px]">“{r.comment}”</blockquote>
               <figcaption className="mt-5 flex items-center gap-3 text-sm">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-blush-200 font-display text-lg text-rose-600">{r.name[0]}</span>
                 <span>
@@ -293,10 +293,10 @@ function Testimonials() {
 
 function MeetKhansa() {
   return (
-    <section className="container-page py-24 lg:py-28">
-      <div className="grid items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]">
+    <section className="container-page py-16 sm:py-24 lg:py-28">
+      <div className="grid items-center gap-20 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
         <Reveal>
-          <div className="relative mx-auto max-w-md">
+          <div className="relative mx-auto max-w-[300px] sm:max-w-md">
             <img src="/images/brand/logo-round.webp" alt="Cake By Khansa logo" className="w-full rounded-full shadow-lift" loading="lazy" />
             <img src="/images/cakes/rosette-garden.webp" alt="" className="absolute -bottom-14 right-2 w-28 rotate-6 rounded-3xl border-[6px] border-white shadow-lift sm:w-36" loading="lazy" />
           </div>

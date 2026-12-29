@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { AnimatePresence, motion } from "framer-motion";
@@ -76,8 +76,16 @@ const weightForGuests = (guests) => Math.max(1, Math.round((guests / 7) * 2) / 2
 
 function StepPill({ index, label, step, setStep, done }) {
   const active = index === step;
+  const ref = useRef(null);
+  // Keep the current step in view in the sideways-scrolling row on phones.
+  useEffect(() => {
+    const el = ref.current;
+    const row = el?.parentElement;
+    if (!active || !row || row.scrollWidth <= row.clientWidth) return;
+    row.scrollTo({ left: el.offsetLeft - row.offsetLeft - (row.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
+  }, [active]);
   return (
-    <button onClick={() => setStep(index)} className={cls("flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs transition", active ? "bg-cocoa-800 text-cream" : done ? "text-cocoa-700 hover:bg-blush-100" : "text-cocoa-400 hover:bg-blush-100")} aria-current={active ? "step" : undefined}>
+    <button ref={ref} onClick={() => setStep(index)} className={cls("flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs transition", active ? "bg-cocoa-800 text-cream" : done ? "text-cocoa-700 hover:bg-blush-100" : "text-cocoa-400 hover:bg-blush-100")} aria-current={active ? "step" : undefined}>
       <span className={cls("flex h-5 w-5 items-center justify-center rounded-full text-[10px]", active ? "bg-cream text-cocoa-900" : done ? "bg-rose-500 text-white" : "border border-cocoa-800/20")}>{done && !active ? <HiCheck /> : index + 1}</span>
       {label}
     </button>
@@ -109,6 +117,7 @@ export default function CustomCake() {
   const [quoteError, setQuoteError] = useState("");
   const [uploading, setUploading] = useState(false);
   const [addons, setAddons] = useState([]);
+  const stepsTop = useRef(null);
   useSeo({ title: "Design your cake", description: "Design a custom cake online: choose the style, size, flavour, colours, topper and message, see a live price and order for delivery in Karachi." });
 
   const set = (patch) => setSpec((s) => ({ ...s, ...patch }));
@@ -163,7 +172,13 @@ export default function CustomCake() {
   const go = (n) => {
     setDir(n > step ? 1 : -1);
     setStep(n);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    // Bring the new step's options into view. Scrolling to the page top put
+    // phones back on the preview, with the options a long scroll below.
+    const el = stepsTop.current;
+    if (!el) return;
+    const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 76;
+    const top = el.getBoundingClientRect().top + window.scrollY - header - 12;
+    if (top < window.scrollY) window.scrollTo({ top, behavior: "smooth" });
   };
 
   // Single-choice steps move on by themselves once something is picked.
@@ -485,7 +500,7 @@ export default function CustomCake() {
         </div>
       </section>
 
-      <div className="container-page grid grid-cols-1 gap-8 pb-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
+      <div className="container-page grid grid-cols-1 gap-8 pb-12 sm:pb-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
         {/* Live preview */}
         <aside className="min-w-0 lg:sticky lg:top-[calc(var(--header-h)+16px)] lg:self-start">
           <div className="card relative overflow-hidden bg-gradient-to-b from-white to-blush-50 p-4 sm:p-6">
@@ -534,7 +549,7 @@ export default function CustomCake() {
         </aside>
 
         {/* Steps */}
-        <div className="min-w-0">
+        <div ref={stepsTop} className="min-w-0">
           <div className="scrollbar-none -mx-4 flex gap-1 overflow-x-auto px-4 pb-2">
             {STEPS.map((label, i) => (
               <StepPill key={label} index={i} label={label} step={step} setStep={go} done={i < step && complete[i]} />
@@ -553,7 +568,7 @@ export default function CustomCake() {
           </div>
 
           {/* Sticky so the next step is always one tap away, however long the step. */}
-          <div className="sticky bottom-0 z-30 -mx-4 mt-10 flex items-center gap-3 border-t border-cocoa-800/10 bg-cream/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-t-2xl sm:px-0">
+          <div className="sticky bottom-0 z-30 -mx-4 mt-10 flex items-center gap-3 border-t border-cocoa-800/10 bg-cream/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:mx-0 sm:rounded-t-2xl sm:px-0">
             <button onClick={() => go(Math.max(0, step - 1))} disabled={step === 0} className="btn-ghost px-3" aria-label="Previous step">
               <HiArrowLeft /> <span className="hidden sm:inline">Back</span>
             </button>

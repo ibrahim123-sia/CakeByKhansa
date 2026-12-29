@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { useState } from "react";
+import { useLocation, useOutlet } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { HiXMark } from "react-icons/hi2";
 import Header from "./Header";
@@ -20,7 +20,7 @@ function AnnouncementBar() {
   const a = config?.announcement;
   if (!a?.enabled || !a.text || hidden) return null;
   return (
-    <div className="relative bg-cocoa-800 px-8 py-2 text-center text-[11px] tracking-wide text-cream/85 sm:text-[11.5px]">
+    <div className="relative bg-cocoa-800 px-10 py-2 text-center text-[11px] tracking-wide text-cream/85 sm:text-[11.5px]">
       <span className="mr-2 hidden text-gold-300 sm:inline">✦</span>
       {a.text}
       <button
@@ -32,7 +32,7 @@ function AnnouncementBar() {
             /* ignore */
           }
         }}
-        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-cream/60 hover:text-cream"
+        className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full p-2 text-cream/60 hover:text-cream"
         aria-label="Dismiss announcement"
       >
         <HiXMark className="h-3.5 w-3.5" />
@@ -41,13 +41,22 @@ function AnnouncementBar() {
   );
 }
 
+// While a page fades out, <Outlet /> would already render the next route
+// inside it, flashing the new page twice. Each page keeps the outlet it
+// mounted with.
+function FrozenOutlet() {
+  const outlet = useOutlet();
+  const [frozen] = useState(outlet);
+  return frozen;
+}
+
 export default function Layout() {
   const { pathname, search } = useLocation();
   const reduce = useReducedMotion();
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }, [pathname]);
+  // The old page fades out first; scrolling before that finishes made it
+  // jump to its own top for a moment, so the new page starts at the top.
+  const toTop = () => window.scrollTo({ top: 0, behavior: "instant" });
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -56,17 +65,17 @@ export default function Layout() {
       </a>
       <AnnouncementBar />
       <Header />
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" onExitComplete={toTop}>
         <motion.main
           id="main"
           key={pathname + (pathname === "/menu" ? "" : search)}
           className="flex-1"
           initial={reduce ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={reduce ? undefined : { opacity: 0 }}
+          exit={reduce ? undefined : { opacity: 0, transition: { duration: 0.2 } }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         >
-          <Outlet />
+          <FrozenOutlet />
         </motion.main>
       </AnimatePresence>
       <Footer />

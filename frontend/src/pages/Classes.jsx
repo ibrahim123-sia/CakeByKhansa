@@ -41,10 +41,10 @@ export default function Classes() {
           <div className="grid gap-5 md:grid-cols-2">
             {classes.list.map((c, i) => (
               <Reveal key={c.title} delay={(i % 2) * 0.08}>
-                <article className="card flex h-full flex-col p-7">
+                <article className="card flex h-full flex-col p-6 sm:p-7">
                   <div className="flex items-start justify-between gap-4">
-                    <h2 className="text-3xl">{c.title}</h2>
-                    <span className="font-display text-2xl text-rose-600">{rs(c.price)}</span>
+                    <h2 className="min-w-0 text-[1.75rem] leading-tight sm:text-3xl">{c.title}</h2>
+                    <span className="shrink-0 whitespace-nowrap pt-1 font-display text-xl text-rose-600 sm:text-2xl">{rs(c.price)}</span>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-4 text-xs text-cocoa-500">
                     <span className="flex items-center gap-1.5">

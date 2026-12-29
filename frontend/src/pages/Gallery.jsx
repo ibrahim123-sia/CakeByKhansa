@@ -6,7 +6,7 @@ import { Img, Reveal } from "../components/ui";
 import VideoGallery, { galleryVideos } from "../components/product/VideoGallery";
 import gallery from "../data/gallery.json";
 import { cls } from "../lib/format";
-import { useSeo } from "../hooks";
+import { useScrollLock, useSeo } from "../hooks";
 
 const FILTERS = [
   ["all", "Everything"],
@@ -26,6 +26,7 @@ export default function Gallery() {
   const view = params.get("view") === "videos" ? "videos" : "photos";
   const [filter, setFilter] = useState("all");
   const [open, setOpen] = useState(null);
+  useScrollLock(open !== null);
   useSeo({ title: "Gallery", description: "100+ custom cakes, cupcakes and dessert boxes baked by Khansa in Karachi: theme cakes, bento cakes, nikkah cakes and Eid boxes." });
 
   const items = useMemo(() => (filter === "all" ? gallery : gallery.filter((g) => g.tags.includes(filter))), [filter]);
@@ -40,11 +41,7 @@ export default function Gallery() {
       if (e.key === "ArrowLeft") step(-1);
     };
     document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, [open, step]);
 
   return (
@@ -112,7 +109,7 @@ export default function Gallery() {
         {open !== null && items[open] && (
           <motion.div className="fixed inset-0 z-[80] flex items-center justify-center bg-cocoa-900/90 p-4 backdrop-blur" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-label="Photo viewer" onClick={() => setOpen(null)}>
             <AnimatePresence mode="wait">
-              <motion.img key={items[open].src} src={items[open].src} alt="Cake by Khansa" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="max-h-[88vh] max-w-full rounded-2xl object-contain shadow-2xl" onClick={(e) => e.stopPropagation()} />
+              <motion.img key={items[open].src} src={items[open].src} alt="Cake by Khansa" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} className="max-h-[82dvh] max-w-full rounded-2xl object-contain shadow-2xl" onClick={(e) => e.stopPropagation()} />
             </AnimatePresence>
             <button onClick={() => setOpen(null)} className="absolute right-4 top-4 rounded-full bg-cream/10 p-3 text-cream hover:bg-cream/20" aria-label="Close">
               <HiXMark className="h-5 w-5" />

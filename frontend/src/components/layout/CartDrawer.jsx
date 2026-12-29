@@ -101,7 +101,7 @@ export default function CartDrawer() {
               </div>
             )}
 
-            <div className="sticky bottom-0 border-t border-cocoa-800/10 bg-cream px-6 pb-6 pt-4">
+            <div className="sticky bottom-0 border-t border-cocoa-800/10 bg-cream px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-cocoa-500">Subtotal</span>
                 <Price value={cart.itemsTotal} className="font-display text-2xl text-cocoa-900" />

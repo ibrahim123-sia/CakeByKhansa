@@ -273,9 +273,9 @@ export default function Product() {
         </nav>
       </div>
 
-      <section className="container-page grid gap-10 pb-10 pt-6 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+      <section className="container-page grid grid-cols-1 gap-8 pb-10 pt-6 md:grid-cols-2 md:gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
         {/* Gallery: photos, plus Khansa's video of this cake when there is one. */}
-        <div className="lg:sticky lg:top-[calc(var(--header-h)+24px)] lg:self-start">
+        <div className="min-w-0 md:sticky md:top-[calc(var(--header-h)+24px)] md:self-start">
           <div className="relative aspect-[4/5] overflow-hidden rounded-[32px] bg-blush-100">
             <AnimatePresence mode="wait">
               {active === product.images.length && video ? (
@@ -287,14 +287,14 @@ export default function Product() {
             {product.badges?.[0] && active < product.images.length && <span className="badge absolute left-4 top-4 bg-cream/90 text-cocoa-700">{product.badges[0]}</span>}
           </div>
           {(product.images.length > 1 || video) && (
-            <div className="mt-3 flex gap-3">
+            <div className="scrollbar-none mt-3 flex gap-3 overflow-x-auto">
               {product.images.map((img, i) => (
-                <button key={img.url} onClick={() => setActive(i)} className={cls("h-20 w-16 overflow-hidden rounded-2xl border-2 transition", i === active ? "border-rose-400" : "border-transparent opacity-70 hover:opacity-100")} aria-label={`Photo ${i + 1}`}>
+                <button key={img.url} onClick={() => setActive(i)} className={cls("h-20 w-16 shrink-0 overflow-hidden rounded-2xl border-2 transition", i === active ? "border-rose-400" : "border-transparent opacity-70 hover:opacity-100")} aria-label={`Photo ${i + 1}`}>
                   <img src={assetUrl(img.url)} alt="" className="h-full w-full object-cover" />
                 </button>
               ))}
               {video && (
-                <button onClick={() => setActive(product.images.length)} className={cls("relative h-20 w-16 overflow-hidden rounded-2xl border-2 transition", active === product.images.length ? "border-rose-400" : "border-transparent opacity-80 hover:opacity-100")} aria-label="Play video">
+                <button onClick={() => setActive(product.images.length)} className={cls("relative h-20 w-16 shrink-0 overflow-hidden rounded-2xl border-2 transition", active === product.images.length ? "border-rose-400" : "border-transparent opacity-80 hover:opacity-100")} aria-label="Play video">
                   <img src={`/videos/${video.name}.webp`} alt="" className="h-full w-full object-cover" />
                   <span className="absolute inset-0 flex items-center justify-center bg-cocoa-900/25">
                     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-cream/95 text-cocoa-800">
@@ -313,7 +313,7 @@ export default function Product() {
         </div>
 
         {/* Configurator */}
-        <div>
+        <div className="min-w-0">
           <Reveal>
             <p className="eyebrow">{CATEGORY_LABELS[product.category]}</p>
             <h1 className="mt-3 text-display-md">{product.name}</h1>
@@ -328,11 +328,11 @@ export default function Product() {
           <div className="mt-8 space-y-8">
             <fieldset>
               <legend className="field-label">Size</legend>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-2 xl:grid-cols-3">
                 {product.variants.map((v) => {
                   const on = v.label === variant.label;
                   return (
-                    <button key={v.label} onClick={() => set({ variantLabel: v.label })} className={cls("rounded-2xl border px-4 py-3 text-left transition", on ? "border-cocoa-800 bg-cocoa-800 text-cream" : "border-cocoa-800/10 bg-white/70 hover:border-cocoa-800/40")} aria-pressed={on}>
+                    <button key={v.label} onClick={() => set({ variantLabel: v.label })} className={cls("min-w-0 rounded-2xl border px-3.5 py-3 text-left transition sm:px-4", on ? "border-cocoa-800 bg-cocoa-800 text-cream" : "border-cocoa-800/10 bg-white/70 hover:border-cocoa-800/40")} aria-pressed={on}>
                       <span className="block text-sm font-medium">{v.label}</span>
                       <span className={cls("block text-xs", on ? "text-cream/70" : "text-cocoa-400")}>
                         {rs(v.price)}
@@ -462,21 +462,28 @@ export default function Product() {
             </div>
 
             {/* Total + add */}
-            <div className="sticky bottom-3 z-20 rounded-[28px] border border-cocoa-800/[.06] bg-cream/95 p-4 shadow-lift backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
-              <div className="flex items-center gap-3">
+            <div className="sticky bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 rounded-[28px] border border-cocoa-800/[.06] bg-cream/95 p-3 shadow-lift backdrop-blur min-[400px]:p-4 sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
+              <div className="flex items-center gap-2 min-[400px]:gap-3">
                 {product.category !== "theme" && (
-                  <div className="flex items-center rounded-full border border-cocoa-800/15 bg-white/70">
-                    <button onClick={() => set({ quantity: Math.max(1, choice.quantity - 1) })} className="p-3 text-cocoa-500 hover:text-cocoa-900" aria-label="Decrease quantity">
+                  <div className="flex shrink-0 items-center rounded-full border border-cocoa-800/15 bg-white/70">
+                    <button onClick={() => set({ quantity: Math.max(1, choice.quantity - 1) })} className="p-2.5 text-cocoa-500 min-[400px]:p-3 hover:text-cocoa-900" aria-label="Decrease quantity">
                       <HiMinus className="h-3.5 w-3.5" />
                     </button>
                     <span className="w-6 text-center text-sm tabular-nums">{choice.quantity}</span>
-                    <button onClick={() => set({ quantity: Math.min(20, choice.quantity + 1) })} className="p-3 text-cocoa-500 hover:text-cocoa-900" aria-label="Increase quantity">
+                    <button onClick={() => set({ quantity: Math.min(20, choice.quantity + 1) })} className="p-2.5 text-cocoa-500 min-[400px]:p-3 hover:text-cocoa-900" aria-label="Increase quantity">
                       <HiPlus className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 )}
-                <button onClick={add} disabled={busy} className="btn-primary flex-1 py-4">
-                  {busy ? <Spinner /> : <>Add to box · {rs(total)}</>}
+                <button onClick={add} disabled={busy} className="btn-primary min-w-0 flex-1 px-4 py-4 sm:px-6">
+                  {busy ? (
+                    <Spinner />
+                  ) : (
+                    <span>
+                      <span className="hidden min-[360px]:inline">Add to box</span>
+                      <span className="min-[360px]:hidden">Add</span> · {rs(total)}
+                    </span>
+                  )}
                 </button>
               </div>
               <a href={waLink(config.brand.whatsapp, productEnquiry(product, { variant: variant.label, flavour: flavour?.name, message: choice.message }))} target="_blank" rel="noreferrer" className="mt-3 flex items-center justify-center gap-2 text-xs text-cocoa-500 hover:text-[#1f9d55]">
@@ -531,7 +538,7 @@ export default function Product() {
       {related.length > 0 && (
         <section className="container-page pb-10">
           <h2 className="text-display-md">You might also love</h2>
-          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:mt-10 sm:gap-x-6 md:grid-cols-4">
             {related.map((p, i) => (
               <ProductCard key={p._id} product={p} index={i} />
             ))}

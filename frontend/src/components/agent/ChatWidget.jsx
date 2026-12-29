@@ -18,11 +18,13 @@ const SUGGESTIONS = [
 ];
 
 // Pages with a sticky action bar at the bottom lift the launcher above it,
-// so it never covers "Next" or "Add to box".
-function launcherOffset(pathname) {
-  if (pathname.startsWith("/custom-cake")) return "bottom-24 sm:bottom-24";
-  if (pathname.startsWith("/cakes/")) return "bottom-32 sm:bottom-6";
-  return "bottom-4 sm:bottom-6";
+// so it never covers "Next" or "Add to box". With the chat open it sits in
+// its usual corner, below the panel, so it can't cover the message box.
+// The safe-area inset keeps it clear of the iPhone home indicator.
+function launcherOffset(pathname, open) {
+  if (!open && pathname.startsWith("/custom-cake")) return "bottom-[calc(6rem+env(safe-area-inset-bottom))]";
+  if (!open && pathname.startsWith("/cakes/")) return "bottom-[calc(8rem+env(safe-area-inset-bottom))] sm:bottom-6";
+  return "bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-6";
 }
 
 // Cherry: a cherry like the one on top of Khansa's logo.
@@ -128,7 +130,7 @@ export default function ChatWidget() {
 
   return (
     <>
-      <div className={cls("fixed right-4 z-[65] sm:right-6", launcherOffset(pathname))}>
+      <div className={cls("fixed right-4 z-[65] sm:right-6", launcherOffset(pathname, open))}>
         <button
           onClick={() => dispatch(toggleAgent())}
           className={cls("group flex items-center gap-2 rounded-full bg-cocoa-800 p-1.5 text-cream shadow-lift transition hover:bg-cocoa-900", !open && "sm:pr-5")}
@@ -155,7 +157,7 @@ export default function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-2 bottom-20 top-20 z-[64] flex flex-col overflow-hidden rounded-[28px] border border-cocoa-800/[.06] bg-cream shadow-[0_30px_80px_-20px_rgba(53,38,33,.45)] sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[640px] sm:max-h-[calc(100vh-130px)] sm:w-[400px]"
+            className="fixed inset-x-2 bottom-[calc(5rem+env(safe-area-inset-bottom))] top-[max(1rem,env(safe-area-inset-top))] z-[64] flex flex-col overflow-hidden rounded-[28px] border border-cocoa-800/[.06] bg-cream shadow-[0_30px_80px_-20px_rgba(53,38,33,.45)] sm:inset-auto sm:bottom-24 sm:right-6 sm:top-auto sm:h-[640px] sm:max-h-[calc(100dvh-130px)] sm:w-[400px]"
             role="dialog"
             aria-label="Chat with Cherry"
           >
@@ -256,7 +258,7 @@ export default function ChatWidget() {
                         }
                       }}
                       placeholder="Ask about cakes, dates, prices…"
-                      className="max-h-[120px] min-h-[36px] flex-1 resize-none bg-transparent py-2 text-sm text-cocoa-800 placeholder:text-cocoa-300 focus:outline-none"
+                      className="max-h-[120px] min-h-[36px] flex-1 resize-none bg-transparent py-2 text-sm text-cocoa-800 placeholder:text-cocoa-300 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
                       aria-label="Message Cherry"
                     />
                     {streaming ? (

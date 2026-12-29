@@ -77,6 +77,31 @@ export function useScrolled(offset = 24) {
   return scrolled;
 }
 
+// Locks page scroll while an overlay is open. iOS Safari ignores overflow on
+// <body> alone, so <html> is locked too, and a counter keeps nested overlays
+// (a lightbox over the menu, say) from unlocking the page early.
+let locks = 0;
+export function useScrollLock(active) {
+  useEffect(() => {
+    if (!active) return undefined;
+    const root = document.documentElement;
+    if (locks++ === 0) {
+      // Keep the layout from shifting where a desktop scrollbar disappears.
+      const gap = window.innerWidth - root.clientWidth;
+      root.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+      if (gap > 0) document.body.style.paddingRight = `${gap}px`;
+    }
+    return () => {
+      if (--locks === 0) {
+        root.style.overflow = "";
+        document.body.style.overflow = "";
+        document.body.style.paddingRight = "";
+      }
+    };
+  }, [active]);
+}
+
 export function useDebounced(value, ms = 300) {
   const [v, setV] = useState(value);
   useEffect(() => {

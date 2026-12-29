@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { HiChevronLeft, HiChevronRight, HiXMark, HiPlay, HiArrowRight } from "react-icons/hi2";
 import videos from "../../data/videos.json";
+import { useScrollLock } from "../../hooks";
 
 export const galleryVideos = videos.filter((v) => v.gallery);
 export const videoForSlug = (slug) => videos.find((v) => v.slug === slug);
@@ -10,6 +11,7 @@ export const videoForSlug = (slug) => videos.find((v) => v.slug === slug);
 // Poster grid: nothing downloads until a video is opened.
 export default function VideoGallery() {
   const [open, setOpen] = useState(null);
+  useScrollLock(open !== null);
   const player = useRef(null);
   const list = galleryVideos;
   const step = useCallback((d) => setOpen((i) => (i === null ? null : (i + d + list.length) % list.length)), [list.length]);
@@ -22,11 +24,7 @@ export default function VideoGallery() {
       if (e.key === "ArrowLeft") step(-1);
     };
     document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, [open, step]);
 
   const current = open === null ? null : list[open];
@@ -71,7 +69,7 @@ export default function VideoGallery() {
                 loop
                 playsInline
                 controls
-                className="max-h-[78vh] w-auto max-w-full rounded-2xl bg-black shadow-2xl"
+                className="max-h-[78dvh] w-auto max-w-full rounded-2xl bg-black shadow-2xl"
               />
               <div className="mt-4 flex items-center gap-4 text-cream">
                 <p className="font-display text-xl">{current.title}</p>

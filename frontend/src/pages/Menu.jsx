@@ -121,12 +121,12 @@ export default function Menu() {
             )}
           </div>
           <div className="flex items-center gap-3">
-            <button onClick={() => setFiltersOpen((o) => !o)} className={cls("chip", (filtersOpen || occasion) && "chip-active")} aria-expanded={filtersOpen}>
+            <button onClick={() => setFiltersOpen((o) => !o)} className={cls("chip shrink-0", (filtersOpen || occasion) && "chip-active")} aria-expanded={filtersOpen}>
               <HiAdjustmentsHorizontal /> Occasion{activeOccasions.length ? ` (${activeOccasions.length})` : ""}
             </button>
-            <label className="flex items-center gap-2 text-xs text-cocoa-500">
+            <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-cocoa-500 sm:flex-none">
               <span className="hidden sm:inline">Sort</span>
-              <select value={sort} onChange={(e) => update({ sort: e.target.value === "featured" ? "" : e.target.value })} className="input w-auto rounded-full py-2 pr-8 text-xs">
+              <select value={sort} onChange={(e) => update({ sort: e.target.value === "featured" ? "" : e.target.value })} className="input min-w-0 rounded-full py-2 pr-8 text-xs sm:w-auto" aria-label="Sort by">
                 {SORTS.map(([v, l]) => (
                   <option key={v} value={v}>
                     {l}

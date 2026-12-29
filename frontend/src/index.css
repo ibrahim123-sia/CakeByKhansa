@@ -9,6 +9,7 @@
   }
   html {
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
     scroll-padding-top: calc(var(--header-h) + 16px);
   }
   body {
@@ -131,7 +132,24 @@
   }
 }
 
+/* iOS zooms the whole page into any field set below 16px and doesn't zoom
+   back out. Touch screens get 16px fields; desktop keeps the smaller size. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
 /* Native date input: match the rest of the form. */
+/* iOS collapses an empty date field and centres its value. */
+input[type="date"].input {
+  min-height: 46px;
+}
+input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}
 input[type="date"]::-webkit-calendar-picker-indicator {
   opacity: 0.55;
   cursor: pointer;

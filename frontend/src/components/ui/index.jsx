@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { HiStar, HiXMark } from "react-icons/hi2";
 import { assetUrl } from "../../lib/api";
 import { cls, rs } from "../../lib/format";
+import { useScrollLock } from "../../hooks";
 
 // The two-tier cake from Khansa's logo, redrawn as SVG.
 export function CakeMark({ className = "h-10 w-10" }) {
@@ -143,16 +144,15 @@ export function Img({ src, alt = "", className = "", priority = false, ...rest }
 export function Modal({ open, onClose, title, children, size = "max-w-lg", side = false }) {
   const panel = useRef(null);
   const reduce = useReducedMotion();
+  useScrollLock(open);
   useEffect(() => {
     if (!open) return undefined;
     const prev = document.activeElement;
     const onKey = (e) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
     setTimeout(() => panel.current?.focus(), 30);
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
       prev?.focus?.();
     };
   }, [open, onClose]);
