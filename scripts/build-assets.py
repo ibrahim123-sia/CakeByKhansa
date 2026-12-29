@@ -105,6 +105,9 @@ PRODUCT_PHOTOS = {
 }
 
 # Gallery: every export, tagged for the gallery filter.
+# Exports that repeat another photo (same shot exported twice, or a crop of
+# its neighbour); they are left out so the gallery doesn't show doubles.
+GALLERY_SKIP = {1, 21, 24, 31, 36, 66, 71, 82}
 GALLERY_TAGS = {
     "birthday": [7, 8, 9, 10, 11, 14, 15, 16, 18, 19, 20, 22, 26, 27, 29, 30, 32, 35, 37, 38, 39, 42, 43, 46, 47, 50, 57, 59, 63, 64, 66, 81, 87, 92, 94, 96],
     "theme": [8, 9, 18, 20, 21, 22, 23, 24, 26, 27, 30, 31, 32, 35, 37, 38, 39, 40, 42, 43, 54, 57, 59, 66, 97],
@@ -223,6 +226,8 @@ def main(src):
 
     gallery = []
     for i in range(len(photos)):
+        if i in GALLERY_SKIP:
+            continue
         size = save_webp(load(i), os.path.join(PUBLIC, "images", "gallery", f"g{i:02d}.webp"), 1000, 78)
         gallery.append({"src": f"/images/gallery/g{i:02d}.webp", "w": size[0], "h": size[1], "tags": tags_by_index.get(i, ["birthday"])})
     with open(os.path.join(ROOT, "frontend", "src", "data", "gallery.json"), "w") as fh:

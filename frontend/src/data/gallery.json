@@ -8,14 +8,6 @@
   ]
  },
  {
-  "src": "/images/gallery/g01.webp",
-  "w": 561,
-  "h": 1000,
-  "tags": [
-   "family"
-  ]
- },
- {
   "src": "/images/gallery/g02.webp",
   "w": 750,
   "h": 1000,
@@ -174,14 +166,6 @@
   ]
  },
  {
-  "src": "/images/gallery/g21.webp",
-  "w": 562,
-  "h": 1000,
-  "tags": [
-   "theme"
-  ]
- },
- {
   "src": "/images/gallery/g22.webp",
   "w": 562,
   "h": 1000,
@@ -193,14 +177,6 @@
  {
   "src": "/images/gallery/g23.webp",
   "w": 800,
-  "h": 1000,
-  "tags": [
-   "theme"
-  ]
- },
- {
-  "src": "/images/gallery/g24.webp",
-  "w": 562,
   "h": 1000,
   "tags": [
    "theme"
@@ -258,14 +234,6 @@
   ]
  },
  {
-  "src": "/images/gallery/g31.webp",
-  "w": 562,
-  "h": 1000,
-  "tags": [
-   "theme"
-  ]
- },
- {
   "src": "/images/gallery/g32.webp",
   "w": 750,
   "h": 1000,
@@ -297,14 +265,6 @@
   "tags": [
    "birthday",
    "theme"
-  ]
- },
- {
-  "src": "/images/gallery/g36.webp",
-  "w": 562,
-  "h": 1000,
-  "tags": [
-   "love"
   ]
  },
  {
@@ -549,15 +509,6 @@
   ]
  },
  {
-  "src": "/images/gallery/g66.webp",
-  "w": 562,
-  "h": 1000,
-  "tags": [
-   "birthday",
-   "theme"
-  ]
- },
- {
   "src": "/images/gallery/g67.webp",
   "w": 625,
   "h": 1000,
@@ -584,14 +535,6 @@
  },
  {
   "src": "/images/gallery/g70.webp",
-  "w": 562,
-  "h": 1000,
-  "tags": [
-   "festive"
-  ]
- },
- {
-  "src": "/images/gallery/g71.webp",
   "w": 562,
   "h": 1000,
   "tags": [
@@ -678,14 +621,6 @@
   "h": 1000,
   "tags": [
    "birthday"
-  ]
- },
- {
-  "src": "/images/gallery/g82.webp",
-  "w": 562,
-  "h": 1000,
-  "tags": [
-   "love"
   ]
  },
  {
